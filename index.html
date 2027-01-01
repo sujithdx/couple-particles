@@ -31,55 +31,14 @@
       background: #000;
     }
 
-    #hint {
-      position: fixed;
-      left: 50%;
-      bottom: max(76px, env(safe-area-inset-bottom, 16px) + 64px);
-      transform: translateX(-50%);
-      color: rgba(244, 226, 196, 0.72);
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      text-transform: lowercase;
-      pointer-events: none;
-      white-space: nowrap;
-      text-shadow: 0 0 14px rgba(242, 218, 180, 0.35);
-      transition: opacity 0.6s ease;
-    }
-
-    #hint.hidden {
-      opacity: 0;
-    }
-
-    #dock {
-      position: fixed;
-      left: 50%;
-      bottom: max(18px, env(safe-area-inset-bottom, 14px) + 8px);
-      transform: translateX(-50%);
-      display: flex;
-      gap: 8px;
-      padding: 6px;
-      border-radius: 999px;
-      background: rgba(18, 16, 14, 0.62);
-      border: 1px solid rgba(236, 214, 180, 0.16);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      z-index: 10;
-      transition: opacity 0.6s ease;
-    }
-
-    #dock.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
     #startGate {
       position: fixed;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 20;
-      transition: opacity 0.65s ease;
+      z-index: 30;
+      transition: opacity 0.6s ease;
     }
 
     #startGate.hidden {
@@ -89,9 +48,9 @@
 
     #startBtn {
       appearance: none;
-      background: rgba(24, 20, 16, 0.45);
-      border: 1px solid rgba(242, 222, 186, 0.38);
-      color: rgba(248, 232, 204, 0.92);
+      background: rgba(24, 16, 20, 0.48);
+      border: 1px solid rgba(255, 224, 206, 0.42);
+      color: rgba(255, 240, 226, 0.94);
       width: 138px;
       height: 138px;
       border-radius: 50%;
@@ -100,7 +59,6 @@
       letter-spacing: 0.22em;
       text-transform: lowercase;
       cursor: pointer;
-      box-shadow: 0 0 36px rgba(236, 210, 166, 0.12);
       animation: gatePulse 2.8s ease-in-out infinite;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -109,51 +67,92 @@
     @keyframes gatePulse {
       0%, 100% {
         transform: scale(0.96);
-        box-shadow: 0 0 24px rgba(236, 210, 166, 0.08);
-        border-color: rgba(242, 222, 186, 0.28);
+        box-shadow: 0 0 26px rgba(235, 130, 165, 0.16);
+        border-color: rgba(255, 224, 206, 0.28);
       }
       50% {
         transform: scale(1.04);
-        box-shadow: 0 0 54px rgba(236, 210, 166, 0.24);
-        border-color: rgba(242, 222, 186, 0.56);
+        box-shadow: 0 0 58px rgba(235, 130, 165, 0.34);
+        border-color: rgba(255, 224, 206, 0.62);
       }
+    }
+
+    #hint {
+      position: fixed;
+      left: 50%;
+      bottom: max(76px, env(safe-area-inset-bottom, 16px) + 64px);
+      transform: translateX(-50%);
+      color: rgba(255, 236, 222, 0.82);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: lowercase;
+      pointer-events: none;
+      white-space: nowrap;
+      text-shadow: 0 0 18px rgba(255, 196, 210, 0.48);
+      transition: opacity 0.6s ease;
+      z-index: 15;
+    }
+
+    #hint.hidden {
+      opacity: 0;
+    }
+
+    #dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom, 12px) + 6px);
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(18, 14, 16, 0.66);
+      border: 1px solid rgba(255, 226, 210, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 20;
+      transition: opacity 0.55s ease;
+    }
+
+    #dock.hidden {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .pill {
       appearance: none;
       border: 0;
       background: transparent;
-      color: rgba(238, 220, 190, 0.78);
+      color: rgba(246, 228, 214, 0.8);
       font-family: inherit;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      padding: 7px 12px;
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      padding: 7px 10px;
       border-radius: 999px;
       cursor: pointer;
       transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease;
       white-space: nowrap;
     }
 
-    .pill:active {
-      transform: scale(0.94);
-    }
+    .pill:active { transform: scale(0.94); }
 
     .pill.active {
-      background: rgba(238, 214, 176, 0.18);
-      color: rgba(255, 245, 226, 0.98);
+      background: rgba(255, 216, 220, 0.2);
+      color: rgba(255, 246, 240, 0.98);
     }
   </style>
 </head>
 <body>
   <canvas id="canvas"></canvas>
   <div id="startGate"><button id="startBtn" type="button">please touch</button></div>
-  <div id="hint" class="hidden">touch to reveal</div>
+  <div id="hint" class="hidden">touch the bouquet</div>
 
   <div id="dock" class="hidden">
-    <button class="pill active" id="btnWave" title="Tap for glow waves">wave</button>
-    <button class="pill" id="btnReveal" title="Scatter & reveal with finger">reveal</button>
-    <button class="pill" id="btnCode" title="Replay code intro">&lt;/&gt;</button>
-    <button class="pill" id="btnColor" title="Shift glow tone">tone</button>
+    <button class="pill active" id="btnBouquet">bouquet</button>
+    <button class="pill" id="btnWave">wave</button>
+    <button class="pill" id="btnReveal">reveal</button>
+    <button class="pill" id="btnCode">&lt;/&gt;</button>
+    <button class="pill" id="btnColor">tone</button>
   </div>
 
   <script>
@@ -167,31 +166,58 @@
 
       const canvas = document.getElementById("canvas");
       const ctx = canvas.getContext("2d", { alpha: false });
-      const hintEl = document.getElementById("hint");
       const startGate = document.getElementById("startGate");
       const startBtn = document.getElementById("startBtn");
+      const hintEl = document.getElementById("hint");
       const dockEl = document.getElementById("dock");
+      const btnBouquet = document.getElementById("btnBouquet");
       const btnWave = document.getElementById("btnWave");
       const btnReveal = document.getElementById("btnReveal");
       const btnCode = document.getElementById("btnCode");
       const btnColor = document.getElementById("btnColor");
 
-      // 3 warm monochrome glow palettes (smoothly switchable via "tone" button)
-      const PALETTES = [
-        { name: "beige", r: 236, g: 212, b: 178 },
-        { name: "gold",  r: 248, g: 204, b: 126 },
-        { name: "rose",  r: 246, g: 196, b: 184 }
+      // 3 dreamy luminous color themes (inspired by the Bouquet of Lights video!)
+      const THEMES = [
+        {
+          name: "rose light",
+          bgGlow: "rgba(182, 48, 92, 0.14)",
+          roseA: [255, 118, 162],
+          roseB: [255, 244, 236],
+          roseC: [212, 54, 108],
+          wrap:  [236, 98, 146],
+          gold:  [255, 220, 138],
+          snow:  [255, 242, 234],
+          dot:   [242, 214, 192]
+        },
+        {
+          name: "mint light",
+          bgGlow: "rgba(42, 168, 138, 0.14)",
+          roseA: [64, 232, 178],
+          roseB: [238, 255, 248],
+          roseC: [24, 164, 128],
+          wrap:  [72, 212, 176],
+          gold:  [255, 222, 134],
+          snow:  [234, 255, 246],
+          dot:   [212, 242, 228]
+        },
+        {
+          name: "warm gold",
+          bgGlow: "rgba(210, 162, 82, 0.14)",
+          roseA: [255, 214, 138],
+          roseB: [255, 248, 228],
+          roseC: [214, 154, 72],
+          wrap:  [226, 182, 118],
+          gold:  [255, 236, 176],
+          snow:  [255, 246, 222],
+          dot:   [238, 214, 178]
+        }
       ];
-      let palIdx = 0;
-      let curR = PALETTES[0].r;
-      let curG = PALETTES[0].g;
-      let curB = PALETTES[0].b;
+      let themeIdx = 0;
 
       let viewW = window.innerWidth;
       let viewH = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      let bufW = 0;
-      let bufH = 0;
+      let bufW = 0, bufH = 0;
       let imageData = null;
       let data32 = null;
       let data8 = null;
@@ -207,7 +233,7 @@
       let fitX = 0, fitY = 0, fitW = 0, fitH = 0;
       let sampled = false;
 
-      // Pre-allocated typed arrays for 55k crisp stipple dots at 60 fps
+      // Portrait stipple particle arrays (55,000 crisp dots)
       const px = new Float32Array(PARTICLE_COUNT);
       const py = new Float32Array(PARTICLE_COUNT);
       const vx = new Float32Array(PARTICLE_COUNT);
@@ -223,60 +249,49 @@
       const pDelay = new Float32Array(PARTICLE_COUNT);
       const revealed = new Uint8Array(PARTICLE_COUNT);
 
-      // Shockwave glow rings triggered on tap/click
+      // Bouquet of Lights procedural geometry (normalized around center)
+      const bqPts = [];     // { x, y, kind: 'roseA'|'roseB'|'roseC'|'wrap'|'gold'|'bow', sz, ph }
+      const bqStars = [];   // ambient floating sparkles & falling snowflakes
+      const bqOrbit = [];   // twinkling spiral ribbon points
       const rings = [];
 
-      // Manual zoom & pan (default strictly zoomed out at 1.0x — NO auto-zoom!)
-      let zoom = 1.0;
-      let panX = 0;
-      let panY = 0;
-      let pinchStartDist = 0;
-      let pinchStartZoom = 1.0;
-      let panStartX = 0;
-      let panStartY = 0;
-      let panOriginX = 0;
-      let panOriginY = 0;
+      // Manual zoom & pan for portrait (default strictly 1.0x zoomed out)
+      let zoom = 1.0, panX = 0, panY = 0;
+      let pinchStartDist = 0, pinchStartZoom = 1.0;
+      let panStartX = 0, panStartY = 0, panOriginX = 0, panOriginY = 0;
       let isPanning = false;
 
       const pointer = { active: false, x: -9999, y: -9999, glow: 0 };
       let lastTouchTime = 0;
 
-      // Mode: "wait" (until center touch) -> "code" (10s) -> "portrait"
+      // Stage: "wait" -> "code" (7s) -> "bouquet" -> "portrait"
       let stage = "wait";
       let revealMode = false;
       let stageStart = performance.now();
 
       const REAL_CODE_LINES = [
-        "const PARTICLE_COUNT = 55000;",
-        "const canvas = document.getElementById('canvas');",
-        "const ctx = canvas.getContext('2d', { alpha: false });",
+        "const C = ['#ff76a2', '#fff4ec', '#d4366c'];",
+        "const GOLD = '#ffdc8a', SNOW = '#fff2ea';",
+        "function shapeRose(cx, cy, radius, layer) {",
+        "  for (let k = 0; k < Math.PI * 2; k += 0.09) {",
+        "    const r = radius * (0.58 + 0.24 * Math.sin(5 * k));",
+        "    pts.push({ x: cx + r * Math.cos(k), y: cy + r * Math.sin(k) });",
+        "  }",
+        "}",
+        "function buildBouquetOfLights() {",
+        "  shapeWrapCone(0, 0.22, 0.42);",
+        "  shapeRibbonBow(0, 0.14, 0.26);",
+        "  shapeGoldenLeaves(7, 0.34);",
+        "  roses.forEach((rose) => shapeRose(...rose));",
+        "}",
         "function samplePortrait(img) {",
-        "  const nw = img.naturalWidth, nh = img.naturalHeight;",
         "  offCtx.drawImage(img, 0, 0, sw, sh);",
-        "  const src = offCtx.getImageData(0, 0, sw, sh).data;",
-        "  for (let i = 0; i < n; i++) {",
-        "    lum[i] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;",
-        "    const v = Math.pow(clamp(lum[i] + detail), 1.38);",
-        "    total += v; cdf[i] = total;",
-        "  }",
         "  for (let i = 0; i < PARTICLE_COUNT; i++) {",
-        "    unx[i] = (x + Math.random()) / sw;",
-        "    uny[i] = (y + Math.random()) / sh;",
-        "    tLum[i] = clamp(0.30 + Math.pow(v, 0.58) * 0.70);",
+        "    const lum = 0.299 * r + 0.587 * g + 0.114 * b;",
+        "    cdf[i] = total += Math.pow(clamp(lum), 1.4);",
         "  }",
         "}",
-        "function frame(now) {",
-        "  data32.fill(BLACK_OPAQUE);",
-        "  for (let i = 0; i < PARTICLE_COUNT; i++) {",
-        "    vx[i] = (vx[i] + (tx[i] - px[i]) * ease) * damp;",
-        "    vy[i] = (vy[i] + (ty[i] - py[i]) * ease) * damp;",
-        "    px[i] += vx[i]; py[i] += vy[i];",
-        "    plotPixel(sx | 0, sy | 0, r, g, b);",
-        "  }",
-        "  ctx.putImageData(imageData, 0, 0);",
-        "  requestAnimationFrame(frame);",
-        "}",
-        "// Suji DX — transforming code into portrait..."
+        "// Suji DX — I turned code into light..."
       ];
 
       const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -284,6 +299,11 @@
       function setHint(text, show) {
         if (text) hintEl.textContent = text;
         hintEl.classList.toggle("hidden", !show);
+      }
+
+      function setActiveDock(btn) {
+        [btnBouquet, btnWave, btnReveal].forEach((b) => b.classList.remove("active"));
+        if (btn) btn.classList.add("active");
       }
 
       function computeFitRect() {
@@ -311,73 +331,6 @@
         }
       }
 
-      function initSwirlStart() {
-        const cx = bufW * 0.5;
-        const cy = bufH * 0.5;
-        const maxR = Math.hypot(bufW, bufH) * 0.58;
-
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const r = Math.pow(Math.random(), 0.68) * maxR;
-          px[i] = cx + Math.cos(angle) * r;
-          py[i] = cy + Math.sin(angle) * r;
-
-          const swirl = (2.6 + Math.random() * 4.4) * dpr;
-          vx[i] = -Math.sin(angle) * swirl + (Math.random() - 0.5) * 1.4 * dpr;
-          vy[i] = Math.cos(angle) * swirl + (Math.random() - 0.5) * 1.4 * dpr;
-
-          pDelay[i] = Math.random() * 0.34;
-          pEase[i] = 0.042 + Math.random() * 0.032;
-          pDamp[i] = 0.81 + Math.random() * 0.05;
-          pPhase[i] = Math.random() * Math.PI * 2;
-          revealed[i] = 1;
-        }
-      }
-
-      function scatterForReveal() {
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-          px[i] = Math.random() * bufW;
-          py[i] = Math.random() * bufH;
-          const a = Math.random() * Math.PI * 2;
-          const sp = (0.08 + Math.random() * 0.25) * dpr;
-          vx[i] = Math.cos(a) * sp;
-          vy[i] = Math.sin(a) * sp;
-          revealed[i] = 0;
-        }
-        zoom = 1.0;
-        panX = 0;
-        panY = 0;
-        revealMode = true;
-        stage = "portrait";
-        setHint("drag to reveal", true);
-        btnWave.classList.remove("active");
-        btnReveal.classList.add("active");
-      }
-
-      function activateWaveMode() {
-        revealMode = false;
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-          revealed[i] = 1;
-          pDelay[i] = 0;
-        }
-        stage = "portrait";
-        setHint("tap for light waves", true);
-        setTimeout(() => { if (!revealMode) setHint("", false); }, 2400);
-        btnReveal.classList.remove("active");
-        btnWave.classList.add("active");
-      }
-
-      function spawnRing(x, y) {
-        rings.push({
-          x,
-          y,
-          r: 8 * dpr,
-          maxR: Math.max(bufW, bufH) * 0.58,
-          life: 1.0
-        });
-        if (rings.length > 5) rings.shift();
-      }
-
       function resize(keepCurrent = true) {
         viewW = window.innerWidth;
         viewH = window.innerHeight;
@@ -395,7 +348,165 @@
         computeFitRect();
         if (sampled) {
           updateTargets();
-          if (!keepCurrent) initSwirlStart();
+          if (!keepCurrent) initPortraitPositions(true);
+        }
+      }
+
+      // Build the procedural glowing Bouquet of Lights (roses, golden leaves, wrap cone, ribbon bow, orbiting trail & snowflakes)
+      function buildBouquetGeometry() {
+        bqPts.length = 0;
+        bqStars.length = 0;
+        bqOrbit.length = 0;
+
+        // 1. Translucent glowing wrapping paper cone
+        for (let row = 0; row < 28; row++) {
+          const t = row / 27; // 0 = bottom tip, 1 = wide top
+          const y = 0.43 - t * 0.50;
+          const halfW = 0.085 + Math.pow(t, 1.05) * 0.255;
+          const cols = Math.floor(14 + t * 28);
+          for (let c = 0; c < cols; c++) {
+            const u = (c / (cols - 1)) * 2 - 1;
+            const curveY = y - (1 - u * u) * 0.032 * t;
+            bqPts.push({
+              x: u * halfW,
+              y: curveY,
+              kind: "wrap",
+              sz: 0.9 + Math.random() * 0.85,
+              ph: Math.random() * Math.PI * 2,
+              alpha: 0.24 + Math.abs(u) * 0.34 + t * 0.14
+            });
+          }
+        }
+
+        // 2. Golden glowing leaves peeking around the bouquet edge
+        const leafAngles = [-2.55, -2.18, -1.78, -0.45, -0.82, 0.25, 2.88];
+        for (let li = 0; li < leafAngles.length; li++) {
+          const a = leafAngles[li];
+          const bx = Math.cos(a) * 0.26;
+          const by = -0.11 + Math.sin(a) * 0.16;
+          const dir = a + (li % 2 === 0 ? -0.25 : 0.25);
+          for (let s = 0; s < 26; s++) {
+            const t = s / 25;
+            const len = t * 0.145;
+            const width = Math.sin(t * Math.PI) * 0.044;
+            const lx = bx + Math.cos(dir) * len;
+            const ly = by + Math.sin(dir) * len;
+            const nx = -Math.sin(dir);
+            const ny = Math.cos(dir);
+            bqPts.push({ x: lx + nx * width, y: ly + ny * width, kind: "gold", sz: 1.2, ph: Math.random() * 6.28, alpha: 0.85 });
+            bqPts.push({ x: lx - nx * width, y: ly - ny * width, kind: "gold", sz: 1.2, ph: Math.random() * 6.28, alpha: 0.85 });
+            if (s % 2 === 0) {
+              bqPts.push({ x: lx, y: ly, kind: "gold", sz: 1.0, ph: Math.random() * 6.28, alpha: 0.62 });
+            }
+          }
+        }
+
+        // 3. 7 layered luminous roses arranged in a classic lush bouquet
+        const roses = [
+          { x: 0.00,  y: -0.12, r: 0.105, kind: "roseB" }, // center ivory rose
+          { x: -0.14, y: -0.06, r: 0.095, kind: "roseA" }, // left pink
+          { x: 0.145, y: -0.065, r: 0.092, kind: "roseA" }, // right pink
+          { x: -0.08, y: -0.24, r: 0.092, kind: "roseC" }, // upper left deep rose
+          { x: 0.085, y: -0.235, r: 0.094, kind: "roseB" }, // upper right ivory
+          { x: -0.21, y: -0.19, r: 0.084, kind: "roseB" }, // far left ivory
+          { x: 0.215, y: -0.185, r: 0.084, kind: "roseC" }  // far right deep rose
+        ];
+
+        for (let ri = 0; ri < roses.length; ri++) {
+          const rose = roses[ri];
+          const layers = 5;
+          for (let ly = 0; ly < layers; ly++) {
+            const lf = (ly + 1) / layers;
+            const petals = 5 + ly;
+            const steps = 38 + ly * 16;
+            const rot = ly * 0.72 + ri * 0.55;
+            for (let s = 0; s < steps; s++) {
+              const a = (s / steps) * Math.PI * 2;
+              const wave = 0.78 + 0.22 * Math.sin(petals * a + rot);
+              const rr = rose.r * lf * wave;
+              bqPts.push({
+                x: rose.x + Math.cos(a) * rr,
+                y: rose.y + Math.sin(a) * rr * 0.88,
+                kind: ly === 0 ? "gold" : rose.kind,
+                sz: ly === 0 ? 1.55 : 0.95 + Math.random() * 0.75,
+                ph: Math.random() * Math.PI * 2,
+                alpha: 0.55 + lf * 0.38
+              });
+            }
+          }
+        }
+
+        // 4. Glowing luminous ribbon bow tied around the bouquet waist
+        const bowY = 0.19;
+        for (let s = 0; s < 130; s++) {
+          const t = (s / 130) * Math.PI * 2;
+          // Lemniscate figure-8 bow loops
+          const denom = 1 + Math.sin(t) * Math.sin(t);
+          const bx = (0.145 * Math.cos(t)) / denom;
+          const by = bowY + (0.095 * Math.sin(t) * Math.cos(t)) / denom;
+          bqPts.push({ x: bx, y: by, kind: "bow", sz: 1.55, ph: t, alpha: 0.92 });
+          bqPts.push({ x: bx * 0.84, y: bowY + (by - bowY) * 0.78, kind: "bow", sz: 1.0, ph: t + 1, alpha: 0.5 });
+        }
+        // Flowing ribbon tails
+        for (let side of [-1, 1]) {
+          for (let s = 0; s < 38; s++) {
+            const t = s / 37;
+            const rx = side * (0.02 + t * 0.105 + Math.sin(t * 5) * 0.012);
+            const ry = bowY + 0.01 + t * 0.185;
+            bqPts.push({ x: rx, y: ry, kind: "bow", sz: 1.35, ph: s * 0.2, alpha: 0.85 * (1 - t * 0.35) });
+          }
+        }
+
+        // 5. Twinkling spiral light-trail orbiting gracefully around the bouquet
+        for (let i = 0; i < 120; i++) {
+          const t = i / 119;
+          const ang = t * Math.PI * 3.1 - 0.6;
+          bqOrbit.push({
+            ang,
+            rx: 0.34 + Math.sin(t * Math.PI) * 0.08,
+            y: 0.38 - t * 0.78,
+            ph: i * 0.15
+          });
+        }
+
+        // 6. Floating sparkles & delicate falling snowflakes
+        for (let i = 0; i < 72; i++) {
+          bqStars.push({
+            x: (Math.random() - 0.5) * 1.15,
+            y: (Math.random() - 0.5) * 1.25,
+            sp: 0.015 + Math.random() * 0.032,
+            sz: 1.1 + Math.random() * 2.2,
+            isFlake: Math.random() < 0.24,
+            ph: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function initPortraitPositions(isReveal) {
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          if (isReveal) {
+            px[i] = Math.random() * bufW;
+            py[i] = Math.random() * bufH;
+            const a = Math.random() * Math.PI * 2;
+            const sp = (0.08 + Math.random() * 0.24) * dpr;
+            vx[i] = Math.cos(a) * sp;
+            vy[i] = Math.sin(a) * sp;
+            revealed[i] = 0;
+          } else {
+            const cx = bufW * 0.5, cy = bufH * 0.5;
+            const a = Math.random() * Math.PI * 2;
+            const r = Math.pow(Math.random(), 0.68) * Math.hypot(bufW, bufH) * 0.55;
+            px[i] = cx + Math.cos(a) * r;
+            py[i] = cy + Math.sin(a) * r;
+            const sw = (2.6 + Math.random() * 4.2) * dpr;
+            vx[i] = -Math.sin(a) * sw;
+            vy[i] = Math.cos(a) * sw;
+            revealed[i] = 1;
+          }
+          pDelay[i] = Math.random() * 0.3;
+          pEase[i] = 0.044 + Math.random() * 0.032;
+          pDamp[i] = 0.81 + Math.random() * 0.05;
+          pPhase[i] = Math.random() * Math.PI * 2;
         }
       }
 
@@ -403,7 +514,6 @@
         const nw = img.naturalWidth || img.width;
         const nh = img.naturalHeight || img.height;
         if (!nw || !nh) return;
-
         imgAspect = nw / nh;
         computeFitRect();
 
@@ -427,7 +537,7 @@
         try {
           src = octx.getImageData(0, 0, sw, sh).data;
         } catch (err) {
-          console.error("Failed to read image pixels:", err);
+          console.error("Failed to read image data:", err);
           return;
         }
 
@@ -438,11 +548,9 @@
           lum[i] = (0.299 * src[o] + 0.587 * src[o + 1] + 0.114 * src[o + 2]) / 255;
         }
 
-        // Fast separable box blur for clean local facial clarity (no background removal)
         const rad = 4;
         const tmp = new Float32Array(n);
         const blur = new Float32Array(n);
-
         for (let y = 0; y < sh; y++) {
           const row = y * sw;
           let sum = 0, cnt = 0;
@@ -468,26 +576,17 @@
         const cdf = new Float64Array(n);
         const enhanced = new Float32Array(n);
         let total = 0;
-
         for (let i = 0; i < n; i++) {
-          let v = lum[i] + (lum[i] - blur[i]) * 0.68;
-          v = clamp(v, 0, 1);
-
-          if (v < 0.08) {
-            v = 0;
-          } else {
-            v = (v - 0.08) / (1 - 0.08);
-            v = Math.pow(v, 1.42);
-          }
-
+          let v = clamp(lum[i] + (lum[i] - blur[i]) * 0.68, 0, 1);
+          if (v < 0.08) v = 0;
+          else v = Math.pow((v - 0.08) / (1 - 0.08), 1.42);
           enhanced[i] = v;
           total += v;
           cdf[i] = total;
         }
-
         if (total <= 0) return;
-        const invTotal = 1 / total;
-        for (let i = 0; i < n; i++) cdf[i] *= invTotal;
+        const invT = 1 / total;
+        for (let i = 0; i < n; i++) cdf[i] *= invT;
 
         for (let i = 0; i < PARTICLE_COUNT; i++) {
           const r = Math.random();
@@ -499,27 +598,40 @@
           }
           const y = Math.floor(lo / sw);
           const x = lo - y * sw;
-
           unx[i] = (x + Math.random()) / sw;
           uny[i] = (y + Math.random()) / sh;
           tLum[i] = clamp(0.30 + Math.pow(enhanced[lo], 0.58) * 0.70, 0, 1);
         }
 
         updateTargets();
-        initSwirlStart();
+        initPortraitPositions(true);
         sampled = true;
       }
 
-      function drawWaitDust(timeSec) {
+      function spawnRing(x, y) {
+        rings.push({ x, y, r: 8 * dpr, maxR: Math.max(bufW, bufH) * 0.6, life: 1 });
+        if (rings.length > 5) rings.shift();
+      }
+
+      function plotPixel(ix, iy, r, g, b) {
+        if (ix < 0 || ix >= bufW || iy < 0 || iy >= bufH) return;
+        const o = (iy * bufW + ix) * 4;
+        const nr = data8[o] + r, ng = data8[o + 1] + g, nb = data8[o + 2] + b;
+        data8[o] = nr > 255 ? 255 : nr;
+        data8[o + 1] = ng > 255 ? 255 : ng;
+        data8[o + 2] = nb > 255 ? 255 : nb;
+        data8[o + 3] = 255;
+      }
+
+      function drawWaitScreen(timeSec) {
         data32.fill(BLACK_OPAQUE);
-        // Show delicate floating warm-white dust motes while waiting for center touch
-        const step = 12;
-        for (let i = 0; i < PARTICLE_COUNT; i += step) {
+        const dot = THEMES[themeIdx].dot;
+        for (let i = 0; i < PARTICLE_COUNT; i += 14) {
           const ph = pPhase[i];
           const x = ((unx[i] * bufW) + Math.sin(timeSec * 0.35 + ph) * 18 * dpr + bufW) % bufW;
           const y = ((uny[i] * bufH) + Math.cos(timeSec * 0.28 + ph * 1.4) * 18 * dpr + bufH) % bufH;
-          const a = 0.14 + 0.12 * Math.sin(timeSec * 1.1 + ph);
-          plotPixel(x | 0, y | 0, (curR * a) | 0, (curG * a) | 0, (curB * a) | 0);
+          const a = 0.14 + 0.13 * Math.sin(timeSec * 1.15 + ph);
+          plotPixel(x | 0, y | 0, (dot[0] * a) | 0, (dot[1] * a) | 0, (dot[2] * a) | 0);
         }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.putImageData(imageData, 0, 0);
@@ -530,77 +642,157 @@
         const progress = clamp(elapsed / CODE_INTRO_MS, 0, 1);
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = "#000";
+        ctx.fillStyle = "#060405";
         ctx.fillRect(0, 0, viewW, viewH);
 
-        // Subtle glowing progress hairline at very top edge (shows 10s countdown)
-        ctx.fillStyle = "rgba(238, 214, 176, 0.55)";
+        // Top progress line
+        ctx.fillStyle = "rgba(255, 198, 210, 0.7)";
         ctx.fillRect(0, 0, viewW * progress, 2);
 
-        const fontSize = clamp(Math.min(viewW / 44, viewH / 38), 10, 14);
-        const lineH = fontSize * 1.5;
+        const fontSize = clamp(Math.min(viewW / 40, viewH / 34), 10, 14);
+        const lineH = fontSize * 1.56;
         const padX = Math.max(16, viewW * 0.05);
-        const padY = Math.max(26, viewH * 0.05);
+        const padY = Math.max(28, viewH * 0.06);
 
         ctx.font = `${fontSize}px ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace`;
         ctx.textBaseline = "top";
         ctx.textAlign = "left";
 
-        const alpha = progress > 0.88 ? clamp(1 - (progress - 0.88) / 0.12, 0, 1) : 1;
-        const totalLines = REAL_CODE_LINES.length;
-        // Reveal fast and smoothly over 7 seconds
-        const typedTotal = Math.floor(progress * totalLines * 3.2);
+        const alpha = progress > 0.86 ? clamp(1 - (progress - 0.86) / 0.14, 0, 1) : 1;
+        const total = REAL_CODE_LINES.length;
+        const typedTotal = Math.floor(progress * total * 3.0);
         const maxLines = Math.max(1, Math.floor((viewH - padY * 2) / lineH));
-        const startVirtual = Math.max(0, typedTotal - maxLines);
+        const startV = Math.max(0, typedTotal - maxLines);
 
-        for (let vi = startVirtual; vi <= typedTotal; vi++) {
-          const line = REAL_CODE_LINES[vi % totalLines];
-          const y = padY + (vi - startVirtual) * lineH;
+        for (let vi = startV; vi <= typedTotal; vi++) {
+          const line = REAL_CODE_LINES[vi % total];
+          const y = padY + (vi - startV) * lineH;
           if (line.trimStart().startsWith("//")) {
-            ctx.fillStyle = `rgba(148, 178, 128, ${(alpha * 0.8).toFixed(3)})`;
-          } else if (/\b(const|let|function|for|if|return)\b/.test(line)) {
-            ctx.fillStyle = `rgba(218, 168, 224, ${(alpha * 0.92).toFixed(3)})`;
+            ctx.fillStyle = `rgba(142, 190, 146, ${(alpha * 0.85).toFixed(3)})`;
+          } else if (/\b(const|let|function|for|return)\b/.test(line)) {
+            ctx.fillStyle = `rgba(255, 138, 178, ${(alpha * 0.94).toFixed(3)})`;
+          } else if (line.includes("#")) {
+            ctx.fillStyle = `rgba(255, 222, 138, ${(alpha * 0.92).toFixed(3)})`;
           } else {
-            ctx.fillStyle = `rgba(232, 212, 178, ${(alpha * 0.85).toFixed(3)})`;
+            ctx.fillStyle = `rgba(248, 232, 222, ${(alpha * 0.86).toFixed(3)})`;
           }
           ctx.fillText(line, padX, y);
 
-          if (vi === typedTotal && Math.floor(now / 320) % 2 === 0) {
+          if (vi === typedTotal && Math.floor(now / 300) % 2 === 0) {
             const tw = ctx.measureText(line).width;
-            ctx.fillStyle = `rgba(255, 242, 214, ${(alpha * 0.9).toFixed(3)})`;
+            ctx.fillStyle = `rgba(255, 244, 236, ${(alpha * 0.95).toFixed(3)})`;
             ctx.fillRect(padX + tw + 3, y + 1, Math.max(6, fontSize * 0.5), fontSize * 1.05);
           }
         }
 
-        if (elapsed >= CODE_INTRO_MS && sampled) {
+        if (elapsed >= CODE_INTRO_MS) {
+          stage = "bouquet";
+          stageStart = now;
           dockEl.classList.remove("hidden");
-          scatterForReveal();
+          setActiveDock(btnBouquet);
+          setHint("touch the bouquet", true);
         }
       }
 
-      function plotPixel(ix, iy, r, g, b) {
-        if (ix < 0 || ix >= bufW || iy < 0 || iy >= bufH) return;
-        const o = (iy * bufW + ix) * 4;
-        const nr = data8[o] + r;
-        const ng = data8[o + 1] + g;
-        const nb = data8[o + 2] + b;
-        data8[o] = nr > 255 ? 255 : nr;
-        data8[o + 1] = ng > 255 ? 255 : ng;
-        data8[o + 2] = nb > 255 ? 255 : nb;
-        data8[o + 3] = 255;
+      // Draw tiny crisp 4-point star sparkle or 6-point snowflake
+      function drawSparkle(x, y, sz, color, isFlake) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isFlake ? 0.9 : 1.0;
+        ctx.beginPath();
+        if (isFlake) {
+          for (let a = 0; a < 3; a++) {
+            const ang = (a * Math.PI) / 3;
+            const dx = Math.cos(ang) * sz * 2.2;
+            const dy = Math.sin(ang) * sz * 2.2;
+            ctx.moveTo(x - dx, y - dy);
+            ctx.lineTo(x + dx, y + dy);
+          }
+        } else {
+          ctx.moveTo(x - sz * 1.8, y);
+          ctx.lineTo(x + sz * 1.8, y);
+          ctx.moveTo(x, y - sz * 1.8);
+          ctx.lineTo(x, y + sz * 1.8);
+        }
+        ctx.stroke();
+      }
+
+      function drawBouquet(now, timeSec) {
+        const elapsed = (now - stageStart) * 0.001;
+        const formT = clamp(elapsed / 2.2, 0, 1);
+        const easeForm = 1 - Math.pow(1 - formT, 3);
+        const th = THEMES[themeIdx];
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = "#040203";
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        const cx = viewW * 0.5;
+        const cy = viewH * 0.49;
+        const scale = Math.min(viewW, viewH) * 0.96;
+
+        // Soft glowing aura behind the bouquet
+        const aura = ctx.createRadialGradient(cx, cy - scale * 0.08, scale * 0.05, cx, cy, scale * 0.62);
+        aura.addColorStop(0, th.bgGlow);
+        aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        // Falling snowflakes & twinkling background sparkles
+        for (let i = 0; i < bqStars.length; i++) {
+          const st = bqStars[i];
+          const sx = cx + st.x * scale + Math.sin(timeSec * 0.7 + st.ph) * 14;
+          const sy = cy + (((st.y + timeSec * st.sp + 0.65) % 1.3) - 0.65) * scale;
+          const twinkle = 0.28 + 0.72 * Math.max(0, Math.sin(timeSec * 2.2 + st.ph));
+          const c = th.snow;
+          drawSparkle(sx, sy, st.sz * (st.isFlake ? 1.5 : 1.0), `rgba(${c[0]},${c[1]},${c[2]},${(twinkle * 0.52).toFixed(3)})`, st.isFlake);
+        }
+
+        // Orbiting glowing stardust spiral
+        for (let i = 0; i < bqOrbit.length; i++) {
+          const ob = bqOrbit[i];
+          const ang = ob.ang + timeSec * 0.65;
+          const ox = cx + Math.sin(ang) * ob.rx * scale * easeForm;
+          const oy = cy + ob.y * scale * easeForm;
+          const depth = 0.35 + 0.65 * ((Math.cos(ang) + 1) * 0.5);
+          const c = th.gold;
+          ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(depth * 0.65 * easeForm).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 1.3 + depth * 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Render all Bouquet of Lights particles swirling smoothly into bloom!
+        const breathe = 1 + Math.sin(timeSec * 1.3) * 0.015;
+        for (let i = 0; i < bqPts.length; i++) {
+          const p = bqPts[i];
+          const swirl = (1 - easeForm) * 2.4;
+          const pxNorm = p.x * Math.cos(swirl) - p.y * Math.sin(swirl);
+          const pyNorm = p.x * Math.sin(swirl) + p.y * Math.cos(swirl);
+          const spread = 1 + (1 - easeForm) * 0.85;
+
+          const sx = cx + pxNorm * scale * spread * breathe + Math.sin(timeSec * 1.4 + p.ph) * 0.8;
+          const sy = cy + pyNorm * scale * spread * breathe + Math.cos(timeSec * 1.2 + p.ph) * 0.8;
+          const pulse = 0.72 + 0.28 * Math.sin(timeSec * 2.6 + p.ph);
+          const rgb = th[p.kind];
+          const a = p.alpha * pulse * easeForm;
+
+          ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, p.sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
       }
 
       function drawPortrait(now, dt, timeSec) {
         const elapsedSec = (now - stageStart) * 0.001;
         const dtScale = dt * 60;
+        const dot = THEMES[themeIdx].dot;
 
-        // Smoothly interpolate toward selected glow tone palette
-        const targetPal = PALETTES[palIdx];
-        curR += (targetPal.r - curR) * Math.min(1, 0.06 * dtScale);
-        curG += (targetPal.g - curG) * Math.min(1, 0.06 * dtScale);
-        curB += (targetPal.b - curB) * Math.min(1, 0.06 * dtScale);
-
-        // Update expanding shockwave rings
         const ringBand = 38 * dpr;
         for (let ri = rings.length - 1; ri >= 0; ri--) {
           const ring = rings[ri];
@@ -608,108 +800,75 @@
           ring.life = clamp(1 - ring.r / ring.maxR, 0, 1);
           if (ring.life <= 0.01) rings.splice(ri, 1);
         }
-        const numRings = rings.length;
 
         data32.fill(BLACK_OPAQUE);
-
-        const cxMid = bufW * 0.5;
-        const cyMid = bufH * 0.5;
+        const cxMid = bufW * 0.5, cyMid = bufH * 0.5;
         const hasPtr = pointer.active;
-        const ptrX = pointer.x;
-        const ptrY = pointer.y;
+        const ptrX = pointer.x, ptrY = pointer.y;
         const brushR = clamp(Math.min(bufW, bufH) * 0.145, 52 * dpr, 128 * dpr);
         const brushR2 = brushR * brushR;
         const driftAmp = 0.45 * dpr;
-
         let revealedCount = 0;
 
         for (let i = 0; i < PARTICLE_COUNT; i++) {
-          let x = px[i];
-          let y = py[i];
-          let ivx = vx[i];
-          let ivy = vy[i];
-          let rev = revealed[i];
+          let x = px[i], y = py[i], ivx = vx[i], ivy = vy[i], rev = revealed[i];
 
-          // In "reveal" activity mode, unrevealed dust floats until touched
           if (rev === 0) {
             if (hasPtr && !isPanning) {
-              const tdx = tx[i] - ptrX;
-              const tdy = ty[i] - ptrY;
+              const tdx = tx[i] - ptrX, tdy = ty[i] - ptrY;
               if (tdx * tdx + tdy * tdy < brushR2) {
-                rev = 1;
-                revealed[i] = 1;
-                const pdx = x - ptrX;
-                const pdy = y - ptrY;
+                rev = 1; revealed[i] = 1;
+                const pdx = x - ptrX, pdy = y - ptrY;
                 const dist = Math.hypot(pdx, pdy) + 1;
-                ivx += (-pdy / dist) * 2.4 * dpr;
-                ivy += (pdx / dist) * 2.4 * dpr;
+                ivx += (-pdy / dist) * 2.5 * dpr;
+                ivy += (pdx / dist) * 2.5 * dpr;
               }
             }
-
             if (rev === 0) {
               const ph = pPhase[i];
               ivx = (ivx + Math.sin(timeSec * 0.45 + ph) * 0.004 * dpr) * 0.992;
               ivy = (ivy + Math.cos(timeSec * 0.39 + ph * 1.3) * 0.004 * dpr) * 0.992;
-              x += ivx * dtScale;
-              y += ivy * dtScale;
+              x += ivx * dtScale; y += ivy * dtScale;
               if (x < 0) x += bufW; else if (x >= bufW) x -= bufW;
               if (y < 0) y += bufH; else if (y >= bufH) y -= bufH;
-
               px[i] = x; py[i] = y; vx[i] = ivx; vy[i] = ivy;
-              plotPixel(x | 0, y | 0, (curR * 0.16) | 0, (curG * 0.16) | 0, (curB * 0.16) | 0);
+              plotPixel(x | 0, y | 0, (dot[0] * 0.16) | 0, (dot[1] * 0.16) | 0, (dot[2] * 0.16) | 0);
               continue;
             }
           }
 
           revealedCount++;
-
           if (elapsedSec >= pDelay[i] || revealMode) {
             const ph = pPhase[i];
             const nx = Math.sin(timeSec * 1.12 + ph) * driftAmp;
             const ny = Math.cos(timeSec * 0.92 + ph * 1.37) * driftAmp;
-            const dx = (tx[i] + nx) - x;
-            const dy = (ty[i] + ny) - y;
-            const k = pEase[i];
-            const d = Math.pow(pDamp[i], dtScale);
+            const dx = (tx[i] + nx) - x, dy = (ty[i] + ny) - y;
+            const k = pEase[i], d = Math.pow(pDamp[i], dtScale);
             ivx = (ivx + dx * k * dtScale) * d;
             ivy = (ivy + dy * k * dtScale) * d;
-          } else {
-            ivx *= Math.pow(0.986, dtScale);
-            ivy *= Math.pow(0.986, dtScale);
           }
-
-          x += ivx * dtScale;
-          y += ivy * dtScale;
-          px[i] = x;
-          py[i] = y;
-          vx[i] = ivx;
-          vy[i] = ivy;
+          x += ivx * dtScale; y += ivy * dtScale;
+          px[i] = x; py[i] = y; vx[i] = ivx; vy[i] = ivy;
 
           let sx = cxMid + (x - cxMid) * zoom + panX * dpr;
           let sy = cyMid + (y - cyMid) * zoom + panY * dpr;
-
           let glowBoost = 0;
 
-          // Expanding shockwave light waves from taps
-          for (let ri = 0; ri < numRings; ri++) {
+          for (let ri = 0; ri < rings.length; ri++) {
             const ring = rings[ri];
-            const rdx = sx - ring.x;
-            const rdy = sy - ring.y;
+            const rdx = sx - ring.x, rdy = sy - ring.y;
             const dist = Math.sqrt(rdx * rdx + rdy * rdy);
             const diff = Math.abs(dist - ring.r);
             if (diff < ringBand && dist > 1) {
               const wf = (1 - diff / ringBand) * ring.life;
               const push = wf * 14 * dpr;
-              sx += (rdx / dist) * push;
-              sy += (rdy / dist) * push;
+              sx += (rdx / dist) * push; sy += (rdy / dist) * push;
               glowBoost += wf * 92;
             }
           }
 
-          // Interactive touch/mouse swirl ripple
           if (hasPtr && !isPanning) {
-            const pdx = sx - ptrX;
-            const pdy = sy - ptrY;
+            const pdx = sx - ptrX, pdy = sy - ptrY;
             const pd2 = pdx * pdx + pdy * pdy;
             if (pd2 < brushR2 && pd2 > 1) {
               const dist = Math.sqrt(pd2);
@@ -722,32 +881,28 @@
           }
 
           const l = tLum[i];
-          const r = clamp((curR * l + glowBoost) | 0, 0, 255);
-          const g = clamp((curG * l + glowBoost * 0.92) | 0, 0, 255);
-          const b = clamp((curB * l + glowBoost * 0.78) | 0, 0, 255);
-          plotPixel(sx | 0, sy | 0, r, g, b);
+          plotPixel(
+            sx | 0, sy | 0,
+            clamp((dot[0] * l + glowBoost) | 0, 0, 255),
+            clamp((dot[1] * l + glowBoost * 0.92) | 0, 0, 255),
+            clamp((dot[2] * l + glowBoost * 0.85) | 0, 0, 255)
+          );
         }
 
-        // Auto-hide reveal hint once most of the face is uncovered
-        if (revealMode && revealedCount > PARTICLE_COUNT * 0.78) {
-          setHint("", false);
-        }
+        if (revealMode && revealedCount > PARTICLE_COUNT * 0.78) setHint("", false);
 
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.putImageData(imageData, 0, 0);
 
-        if (!pointer.active) {
-          pointer.glow = Math.max(0, pointer.glow - 0.03 * dtScale);
-        }
+        if (!pointer.active) pointer.glow = Math.max(0, pointer.glow - 0.03 * dtScale);
         if (pointer.glow > 0.02 && !isPanning) {
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
           const rOuter = brushR * 1.15;
           const grad = ctx.createRadialGradient(ptrX, ptrY, rOuter * 0.2, ptrX, ptrY, rOuter);
           const a = pointer.glow * 0.12;
-          grad.addColorStop(0, `rgba(${curR | 0}, ${curG | 0}, ${curB | 0}, ${(a * 0.75).toFixed(4)})`);
-          grad.addColorStop(0.6, `rgba(${curR | 0}, ${curG | 0}, ${curB | 0}, ${(a * 0.35).toFixed(4)})`);
-          grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          grad.addColorStop(0, `rgba(${dot[0]},${dot[1]},${dot[2]},${(a * 0.75).toFixed(4)})`);
+          grad.addColorStop(1, "rgba(0,0,0,0)");
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(ptrX, ptrY, rOuter, 0, Math.PI * 2);
@@ -764,17 +919,37 @@
         lastTime = now;
         timeSec += dt;
 
-        if (stage === "wait") {
-          drawWaitDust(timeSec);
-        } else if (stage === "code") {
-          drawCodeIntro(now);
-        } else {
-          drawPortrait(now, dt, timeSec);
-        }
+        if (stage === "wait") drawWaitScreen(timeSec);
+        else if (stage === "code") drawCodeIntro(now);
+        else if (stage === "bouquet") drawBouquet(now, timeSec);
+        else drawPortrait(now, dt, timeSec);
+
         requestAnimationFrame(frame);
       }
 
-      // Start the 10-second code intro only when the user touches the center button
+      function enterRevealPortrait() {
+        if (!sampled) return;
+        zoom = 1.0; panX = 0; panY = 0;
+        revealMode = true;
+        stage = "portrait";
+        stageStart = performance.now();
+        initPortraitPositions(true);
+        setActiveDock(btnReveal);
+        setHint("drag to reveal", true);
+      }
+
+      function enterWavePortrait() {
+        if (!sampled) return;
+        zoom = 1.0; panX = 0; panY = 0;
+        revealMode = false;
+        stage = "portrait";
+        stageStart = performance.now();
+        initPortraitPositions(false);
+        setActiveDock(btnWave);
+        setHint("tap for light waves", true);
+        setTimeout(() => { if (!revealMode && stage === "portrait") setHint("", false); }, 2400);
+      }
+
       startBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         if (stage !== "wait") return;
@@ -783,38 +958,52 @@
         stageStart = performance.now();
       });
 
-      // Dock button actions
-      btnWave.addEventListener("click", (e) => {
+      btnBouquet.addEventListener("click", (e) => {
         e.stopPropagation();
-        activateWaveMode();
+        stage = "bouquet";
+        stageStart = performance.now();
+        setActiveDock(btnBouquet);
+        setHint("touch the bouquet", true);
       });
 
-      btnReveal.addEventListener("click", (e) => {
-        e.stopPropagation();
-        scatterForReveal();
-      });
+      btnWave.addEventListener("click", (e) => { e.stopPropagation(); enterWavePortrait(); });
+      btnReveal.addEventListener("click", (e) => { e.stopPropagation(); enterRevealPortrait(); });
 
       btnCode.addEventListener("click", (e) => {
         e.stopPropagation();
-        zoom = 1.0;
-        panX = 0;
-        panY = 0;
-        revealMode = false;
         dockEl.classList.add("hidden");
+        setHint("", false);
         stage = "code";
         stageStart = performance.now();
-        setHint("", false);
-        btnReveal.classList.remove("active");
-        btnWave.classList.add("active");
       });
 
       btnColor.addEventListener("click", (e) => {
         e.stopPropagation();
-        palIdx = (palIdx + 1) % PALETTES.length;
-        spawnRing(bufW * 0.5, bufH * 0.5);
-        setHint(PALETTES[palIdx].name + " glow", true);
-        setTimeout(() => { if (!revealMode) setHint("", false); }, 1500);
+        themeIdx = (themeIdx + 1) % THEMES.length;
+        if (stage === "portrait") spawnRing(bufW * 0.5, bufH * 0.5);
+        setHint(THEMES[themeIdx].name, true);
+        setTimeout(() => {
+          if (stage === "bouquet") setHint("touch the bouquet", true);
+          else if (!revealMode) setHint("", false);
+        }, 1400);
       });
+
+      function onPrimaryTouchOrClick(x, y) {
+        if (stage === "wait") return;
+        if (stage === "code") {
+          stage = "bouquet";
+          stageStart = performance.now();
+          dockEl.classList.remove("hidden");
+          setActiveDock(btnBouquet);
+          setHint("touch the bouquet", true);
+          return;
+        }
+        if (stage === "bouquet") {
+          enterRevealPortrait();
+          return;
+        }
+        spawnRing(x, y);
+      }
 
       canvas.addEventListener("touchstart", (e) => {
         e.preventDefault();
@@ -824,43 +1013,28 @@
           const dy = e.touches[0].clientY - e.touches[1].clientY;
           pinchStartDist = Math.hypot(dx, dy);
           pinchStartZoom = zoom;
-          panOriginX = panX;
-          panOriginY = panY;
+          panOriginX = panX; panOriginY = panY;
           panStartX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
           panStartY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
-          isPanning = true;
-          pointer.active = false;
+          isPanning = true; pointer.active = false;
         } else if (e.touches.length === 1) {
           isPanning = false;
-          const x = e.touches[0].clientX * dpr;
-          const y = e.touches[0].clientY * dpr;
-          pointer.x = x;
-          pointer.y = y;
-          pointer.active = true;
+          const x = e.touches[0].clientX * dpr, y = e.touches[0].clientY * dpr;
+          pointer.x = x; pointer.y = y; pointer.active = true;
           pointer.glow = Math.min(1, pointer.glow + 0.55);
-
-          if (stage === "wait") {
-            return;
-          } else if (stage === "code" && sampled) {
-            dockEl.classList.remove("hidden");
-            scatterForReveal();
-          } else {
-            spawnRing(x, y);
-          }
+          onPrimaryTouchOrClick(x, y);
         }
       }, { passive: false });
 
       canvas.addEventListener("touchmove", (e) => {
         e.preventDefault();
         lastTouchTime = performance.now();
-        if (e.touches.length === 2 && pinchStartDist > 0) {
+        if (e.touches.length === 2 && pinchStartDist > 0 && stage === "portrait") {
           const dx = e.touches[0].clientX - e.touches[1].clientX;
           const dy = e.touches[0].clientY - e.touches[1].clientY;
-          const dist = Math.hypot(dx, dy);
-          zoom = clamp(pinchStartZoom * (dist / pinchStartDist), 1.0, 5.0);
-          if (zoom <= 1.02) {
-            panX = 0; panY = 0;
-          } else {
+          zoom = clamp(pinchStartZoom * (Math.hypot(dx, dy) / pinchStartDist), 1.0, 5.0);
+          if (zoom <= 1.02) { panX = 0; panY = 0; }
+          else {
             const mx = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
             const my = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
             panX = panOriginX + (mx - panStartX);
@@ -882,44 +1056,32 @@
 
       canvas.addEventListener("wheel", (e) => {
         e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.12 : 0.89;
-        zoom = clamp(zoom * factor, 1.0, 5.0);
+        if (stage !== "portrait") return;
+        zoom = clamp(zoom * (e.deltaY < 0 ? 1.12 : 0.89), 1.0, 5.0);
         if (zoom <= 1.02) { panX = 0; panY = 0; }
       }, { passive: false });
 
       canvas.addEventListener("mousedown", (e) => {
         if (performance.now() - lastTouchTime < 600) return;
-        const x = e.clientX * dpr;
-        const y = e.clientY * dpr;
-        pointer.x = x;
-        pointer.y = y;
-        pointer.active = true;
+        const x = e.clientX * dpr, y = e.clientY * dpr;
+        pointer.x = x; pointer.y = y; pointer.active = true;
         pointer.glow = Math.min(1, pointer.glow + 0.55);
-        if (stage === "wait") {
-          return;
-        } else if (stage === "code" && sampled) {
-          dockEl.classList.remove("hidden");
-          scatterForReveal();
-        } else {
-          spawnRing(x, y);
-        }
+        onPrimaryTouchOrClick(x, y);
       }, { passive: true });
 
       canvas.addEventListener("mousemove", (e) => {
         if (performance.now() - lastTouchTime < 600) return;
-        pointer.x = e.clientX * dpr;
-        pointer.y = e.clientY * dpr;
+        pointer.x = e.clientX * dpr; pointer.y = e.clientY * dpr;
         pointer.active = true;
         pointer.glow = Math.min(1, pointer.glow + 0.25);
       }, { passive: true });
 
-      canvas.addEventListener("mouseleave", () => {
-        pointer.active = false;
-      }, { passive: true });
+      canvas.addEventListener("mouseleave", () => { pointer.active = false; }, { passive: true });
 
       window.addEventListener("resize", () => resize(true));
       window.addEventListener("orientationchange", () => setTimeout(() => resize(true), 120));
 
+      buildBouquetGeometry();
       resize(false);
       requestAnimationFrame(frame);
 

@@ -30,10 +30,77 @@
       height: 100%;
       background: #000;
     }
+
+    #hint {
+      position: fixed;
+      left: 50%;
+      bottom: max(76px, env(safe-area-inset-bottom, 16px) + 64px);
+      transform: translateX(-50%);
+      color: rgba(244, 226, 196, 0.72);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: lowercase;
+      pointer-events: none;
+      white-space: nowrap;
+      text-shadow: 0 0 14px rgba(242, 218, 180, 0.35);
+      transition: opacity 0.6s ease;
+    }
+
+    #hint.hidden {
+      opacity: 0;
+    }
+
+    #dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom, 14px) + 8px);
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(18, 16, 14, 0.62);
+      border: 1px solid rgba(236, 214, 180, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+
+    .pill {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: rgba(238, 220, 190, 0.78);
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pill:active {
+      transform: scale(0.94);
+    }
+
+    .pill.active {
+      background: rgba(238, 214, 176, 0.18);
+      color: rgba(255, 245, 226, 0.98);
+    }
   </style>
 </head>
 <body>
   <canvas id="canvas"></canvas>
+  <div id="hint" class="hidden">touch to reveal</div>
+
+  <div id="dock">
+    <button class="pill active" id="btnWave" title="Tap for glow waves">wave</button>
+    <button class="pill" id="btnReveal" title="Scatter & reveal with finger">reveal</button>
+    <button class="pill" id="btnCode" title="Replay code intro">&lt;/&gt;</button>
+    <button class="pill" id="btnColor" title="Shift glow tone">tone</button>
+  </div>
 
   <script>
     (() => {
@@ -46,6 +113,22 @@
 
       const canvas = document.getElementById("canvas");
       const ctx = canvas.getContext("2d", { alpha: false });
+      const hintEl = document.getElementById("hint");
+      const btnWave = document.getElementById("btnWave");
+      const btnReveal = document.getElementById("btnReveal");
+      const btnCode = document.getElementById("btnCode");
+      const btnColor = document.getElementById("btnColor");
+
+      // 3 warm monochrome glow palettes (smoothly switchable via "tone" button)
+      const PALETTES = [
+        { name: "beige", r: 236, g: 212, b: 178 },
+        { name: "gold",  r: 248, g: 204, b: 126 },
+        { name: "rose",  r: 246, g: 196, b: 184 }
+      ];
+      let palIdx = 0;
+      let curR = PALETTES[0].r;
+      let curG = PALETTES[0].g;
+      let curB = PALETTES[0].b;
 
       let viewW = window.innerWidth;
       let viewH = window.innerHeight;
@@ -63,7 +146,6 @@
       })();
       const BLACK_OPAQUE = isLittleEndian ? 0xff000000 : 0x000000ff;
 
-      // Full-frame contain fit (no cropping, no harsh background removal)
       let imgAspect = 0.75;
       let fitX = 0, fitY = 0, fitW = 0, fitH = 0;
       let sampled = false;
@@ -82,8 +164,12 @@
       const pEase = new Float32Array(PARTICLE_COUNT);
       const pDamp = new Float32Array(PARTICLE_COUNT);
       const pDelay = new Float32Array(PARTICLE_COUNT);
+      const revealed = new Uint8Array(PARTICLE_COUNT);
 
-      // Default stays strictly zoomed out (1.0x). Only changes on manual pinch/scroll!
+      // Shockwave glow rings triggered on tap/click
+      const rings = [];
+
+      // Manual zoom & pan (default strictly zoomed out at 1.0x — NO auto-zoom!)
       let zoom = 1.0;
       let panX = 0;
       let panY = 0;
@@ -95,13 +181,12 @@
       let panOriginY = 0;
       let isPanning = false;
 
-      // Pointer ripple glow
       const pointer = { active: false, x: -9999, y: -9999, glow: 0 };
       let lastTouchTime = 0;
-      let lastTapTime = 0;
 
-      // Stage: "code" (real code runs) -> "portrait" (dots swirl into full photo)
+      // Mode: "code" | "portrait" | "reveal"
       let stage = "code";
+      let revealMode = false;
       let stageStart = performance.now();
 
       const REAL_CODE_LINES = [
@@ -139,9 +224,14 @@
 
       const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
+      function setHint(text, show) {
+        if (text) hintEl.textContent = text;
+        hintEl.classList.toggle("hidden", !show);
+      }
+
       function computeFitRect() {
         const padX = Math.max(bufW * 0.03, 10 * dpr);
-        const padY = Math.max(bufH * 0.04, 14 * dpr);
+        const padY = Math.max(bufH * 0.05, 16 * dpr);
         const availW = Math.max(bufW - padX * 2, 10);
         const availH = Math.max(bufH - padY * 2, 10);
         const viewAspect = availW / availH;
@@ -183,7 +273,52 @@
           pEase[i] = 0.042 + Math.random() * 0.032;
           pDamp[i] = 0.81 + Math.random() * 0.05;
           pPhase[i] = Math.random() * Math.PI * 2;
+          revealed[i] = 1;
         }
+      }
+
+      function scatterForReveal() {
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          px[i] = Math.random() * bufW;
+          py[i] = Math.random() * bufH;
+          const a = Math.random() * Math.PI * 2;
+          const sp = (0.08 + Math.random() * 0.25) * dpr;
+          vx[i] = Math.cos(a) * sp;
+          vy[i] = Math.sin(a) * sp;
+          revealed[i] = 0;
+        }
+        zoom = 1.0;
+        panX = 0;
+        panY = 0;
+        revealMode = true;
+        stage = "portrait";
+        setHint("drag to reveal", true);
+        btnWave.classList.remove("active");
+        btnReveal.classList.add("active");
+      }
+
+      function activateWaveMode() {
+        revealMode = false;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          revealed[i] = 1;
+          pDelay[i] = 0;
+        }
+        stage = "portrait";
+        setHint("tap for light waves", true);
+        setTimeout(() => { if (!revealMode) setHint("", false); }, 2400);
+        btnReveal.classList.remove("active");
+        btnWave.classList.add("active");
+      }
+
+      function spawnRing(x, y) {
+        rings.push({
+          x,
+          y,
+          r: 8 * dpr,
+          maxR: Math.max(bufW, bufH) * 0.58,
+          life: 1.0
+        });
+        if (rings.length > 5) rings.shift();
       }
 
       function resize(keepCurrent = true) {
@@ -207,7 +342,6 @@
         }
       }
 
-      // Full-frame luminance-weighted stippling with crisp local contrast (no background removal!)
       function samplePortrait(img) {
         const nw = img.naturalWidth || img.width;
         const nh = img.naturalHeight || img.height;
@@ -247,7 +381,7 @@
           lum[i] = (0.299 * src[o] + 0.587 * src[o + 1] + 0.114 * src[o + 2]) / 255;
         }
 
-        // Fast separable box blur for clean local facial clarity
+        // Fast separable box blur for clean local facial clarity (no background removal)
         const rad = 4;
         const tmp = new Float32Array(n);
         const blur = new Float32Array(n);
@@ -282,7 +416,6 @@
           let v = lum[i] + (lum[i] - blur[i]) * 0.68;
           v = clamp(v, 0, 1);
 
-          // Keep truly dark areas (hair, pupils, deep shadows) empty black
           if (v < 0.08) {
             v = 0;
           } else {
@@ -320,7 +453,6 @@
         sampled = true;
       }
 
-      // Draw actual source code running on screen before swirling into the dot portrait
       function drawCodeIntro(now) {
         const elapsed = now - stageStart;
         const progress = clamp(elapsed / CODE_INTRO_MS, 0, 1);
@@ -358,8 +490,11 @@
 
         if (elapsed >= CODE_INTRO_MS && sampled) {
           stage = "portrait";
+          revealMode = false;
           stageStart = now;
           initSwirlStart();
+          setHint("tap for light waves", true);
+          setTimeout(() => { if (!revealMode) setHint("", false); }, 2800);
         }
       }
 
@@ -379,6 +514,22 @@
         const elapsedSec = (now - stageStart) * 0.001;
         const dtScale = dt * 60;
 
+        // Smoothly interpolate toward selected glow tone palette
+        const targetPal = PALETTES[palIdx];
+        curR += (targetPal.r - curR) * Math.min(1, 0.06 * dtScale);
+        curG += (targetPal.g - curG) * Math.min(1, 0.06 * dtScale);
+        curB += (targetPal.b - curB) * Math.min(1, 0.06 * dtScale);
+
+        // Update expanding shockwave rings
+        const ringBand = 38 * dpr;
+        for (let ri = rings.length - 1; ri >= 0; ri--) {
+          const ring = rings[ri];
+          ring.r += 7.5 * dpr * dtScale;
+          ring.life = clamp(1 - ring.r / ring.maxR, 0, 1);
+          if (ring.life <= 0.01) rings.splice(ri, 1);
+        }
+        const numRings = rings.length;
+
         data32.fill(BLACK_OPAQUE);
 
         const cxMid = bufW * 0.5;
@@ -386,17 +537,53 @@
         const hasPtr = pointer.active;
         const ptrX = pointer.x;
         const ptrY = pointer.y;
-        const brushR = clamp(Math.min(bufW, bufH) * 0.13, 46 * dpr, 118 * dpr);
+        const brushR = clamp(Math.min(bufW, bufH) * 0.145, 52 * dpr, 128 * dpr);
         const brushR2 = brushR * brushR;
         const driftAmp = 0.45 * dpr;
+
+        let revealedCount = 0;
 
         for (let i = 0; i < PARTICLE_COUNT; i++) {
           let x = px[i];
           let y = py[i];
           let ivx = vx[i];
           let ivy = vy[i];
+          let rev = revealed[i];
 
-          if (elapsedSec >= pDelay[i]) {
+          // In "reveal" activity mode, unrevealed dust floats until touched
+          if (rev === 0) {
+            if (hasPtr && !isPanning) {
+              const tdx = tx[i] - ptrX;
+              const tdy = ty[i] - ptrY;
+              if (tdx * tdx + tdy * tdy < brushR2) {
+                rev = 1;
+                revealed[i] = 1;
+                const pdx = x - ptrX;
+                const pdy = y - ptrY;
+                const dist = Math.hypot(pdx, pdy) + 1;
+                ivx += (-pdy / dist) * 2.4 * dpr;
+                ivy += (pdx / dist) * 2.4 * dpr;
+              }
+            }
+
+            if (rev === 0) {
+              const ph = pPhase[i];
+              ivx = (ivx + Math.sin(timeSec * 0.45 + ph) * 0.004 * dpr) * 0.992;
+              ivy = (ivy + Math.cos(timeSec * 0.39 + ph * 1.3) * 0.004 * dpr) * 0.992;
+              x += ivx * dtScale;
+              y += ivy * dtScale;
+              if (x < 0) x += bufW; else if (x >= bufW) x -= bufW;
+              if (y < 0) y += bufH; else if (y >= bufH) y -= bufH;
+
+              px[i] = x; py[i] = y; vx[i] = ivx; vy[i] = ivy;
+              plotPixel(x | 0, y | 0, (curR * 0.16) | 0, (curG * 0.16) | 0, (curB * 0.16) | 0);
+              continue;
+            }
+          }
+
+          revealedCount++;
+
+          if (elapsedSec >= pDelay[i] || revealMode) {
             const ph = pPhase[i];
             const nx = Math.sin(timeSec * 1.12 + ph) * driftAmp;
             const ny = Math.cos(timeSec * 0.92 + ph * 1.37) * driftAmp;
@@ -418,11 +605,28 @@
           vx[i] = ivx;
           vy[i] = ivy;
 
-          // Manual zoom & pan only (defaults strictly to zoom = 1.0, full photo visible)
           let sx = cxMid + (x - cxMid) * zoom + panX * dpr;
           let sy = cyMid + (y - cyMid) * zoom + panY * dpr;
 
           let glowBoost = 0;
+
+          // Expanding shockwave light waves from taps
+          for (let ri = 0; ri < numRings; ri++) {
+            const ring = rings[ri];
+            const rdx = sx - ring.x;
+            const rdy = sy - ring.y;
+            const dist = Math.sqrt(rdx * rdx + rdy * rdy);
+            const diff = Math.abs(dist - ring.r);
+            if (diff < ringBand && dist > 1) {
+              const wf = (1 - diff / ringBand) * ring.life;
+              const push = wf * 14 * dpr;
+              sx += (rdx / dist) * push;
+              sy += (rdy / dist) * push;
+              glowBoost += wf * 92;
+            }
+          }
+
+          // Interactive touch/mouse swirl ripple
           if (hasPtr && !isPanning) {
             const pdx = sx - ptrX;
             const pdy = sy - ptrY;
@@ -431,18 +635,22 @@
               const dist = Math.sqrt(pd2);
               const falloff = 1 - dist / brushR;
               const push = falloff * 12 * dpr;
-              sx += (-pdy / dist) * push + (pdx / dist) * push * 0.42;
-              sy += (pdx / dist) * push + (pdy / dist) * push * 0.42;
-              glowBoost = falloff * 52;
+              sx += (-pdy / dist) * push + (pdx / dist) * push * 0.4;
+              sy += (pdx / dist) * push + (pdy / dist) * push * 0.4;
+              glowBoost += falloff * 54;
             }
           }
 
-          // Warm beige monochrome stipple dot color
           const l = tLum[i];
-          const r = clamp((236 * l + glowBoost) | 0, 0, 255);
-          const g = clamp((212 * l + glowBoost * 0.9) | 0, 0, 255);
-          const b = clamp((178 * l + glowBoost * 0.72) | 0, 0, 255);
+          const r = clamp((curR * l + glowBoost) | 0, 0, 255);
+          const g = clamp((curG * l + glowBoost * 0.92) | 0, 0, 255);
+          const b = clamp((curB * l + glowBoost * 0.78) | 0, 0, 255);
           plotPixel(sx | 0, sy | 0, r, g, b);
+        }
+
+        // Auto-hide reveal hint once most of the face is uncovered
+        if (revealMode && revealedCount > PARTICLE_COUNT * 0.78) {
+          setHint("", false);
         }
 
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -454,11 +662,11 @@
         if (pointer.glow > 0.02 && !isPanning) {
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
-          const rOuter = brushR * 1.18;
+          const rOuter = brushR * 1.15;
           const grad = ctx.createRadialGradient(ptrX, ptrY, rOuter * 0.2, ptrX, ptrY, rOuter);
-          const a = pointer.glow * 0.11;
-          grad.addColorStop(0, `rgba(255, 238, 206, ${(a * 0.7).toFixed(4)})`);
-          grad.addColorStop(0.6, `rgba(222, 192, 148, ${(a * 0.4).toFixed(4)})`);
+          const a = pointer.glow * 0.12;
+          grad.addColorStop(0, `rgba(${curR | 0}, ${curG | 0}, ${curB | 0}, ${(a * 0.75).toFixed(4)})`);
+          grad.addColorStop(0.6, `rgba(${curR | 0}, ${curG | 0}, ${curB | 0}, ${(a * 0.35).toFixed(4)})`);
           grad.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -484,26 +692,37 @@
         requestAnimationFrame(frame);
       }
 
-      function handleTap() {
-        const now = performance.now();
-        if (stage === "code" && sampled) {
-          stage = "portrait";
-          stageStart = now;
-          initSwirlStart();
-          return;
-        }
-        if (now - lastTapTime < 320) {
-          // Double-tap resets zoom to 1.0x and replays from code intro
-          zoom = 1.0;
-          panX = 0;
-          panY = 0;
-          stage = "code";
-          stageStart = now;
-          lastTapTime = 0;
-        } else {
-          lastTapTime = now;
-        }
-      }
+      // Dock button actions
+      btnWave.addEventListener("click", (e) => {
+        e.stopPropagation();
+        activateWaveMode();
+      });
+
+      btnReveal.addEventListener("click", (e) => {
+        e.stopPropagation();
+        scatterForReveal();
+      });
+
+      btnCode.addEventListener("click", (e) => {
+        e.stopPropagation();
+        zoom = 1.0;
+        panX = 0;
+        panY = 0;
+        revealMode = false;
+        stage = "code";
+        stageStart = performance.now();
+        setHint("", false);
+        btnReveal.classList.remove("active");
+        btnWave.classList.add("active");
+      });
+
+      btnColor.addEventListener("click", (e) => {
+        e.stopPropagation();
+        palIdx = (palIdx + 1) % PALETTES.length;
+        spawnRing(bufW * 0.5, bufH * 0.5);
+        setHint(PALETTES[palIdx].name + " glow", true);
+        setTimeout(() => { if (!revealMode) setHint("", false); }, 1500);
+      });
 
       canvas.addEventListener("touchstart", (e) => {
         e.preventDefault();
@@ -521,11 +740,20 @@
           pointer.active = false;
         } else if (e.touches.length === 1) {
           isPanning = false;
-          pointer.x = e.touches[0].clientX * dpr;
-          pointer.y = e.touches[0].clientY * dpr;
+          const x = e.touches[0].clientX * dpr;
+          const y = e.touches[0].clientY * dpr;
+          pointer.x = x;
+          pointer.y = y;
           pointer.active = true;
-          pointer.glow = Math.min(1, pointer.glow + 0.5);
-          handleTap();
+          pointer.glow = Math.min(1, pointer.glow + 0.55);
+
+          if (stage === "code" && sampled) {
+            stage = "portrait";
+            stageStart = performance.now();
+            initSwirlStart();
+          } else {
+            spawnRing(x, y);
+          }
         }
       }, { passive: false });
 
@@ -538,8 +766,7 @@
           const dist = Math.hypot(dx, dy);
           zoom = clamp(pinchStartZoom * (dist / pinchStartDist), 1.0, 5.0);
           if (zoom <= 1.02) {
-            panX = 0;
-            panY = 0;
+            panX = 0; panY = 0;
           } else {
             const mx = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
             const my = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
@@ -550,16 +777,13 @@
           pointer.x = e.touches[0].clientX * dpr;
           pointer.y = e.touches[0].clientY * dpr;
           pointer.active = true;
-          pointer.glow = Math.min(1, pointer.glow + 0.3);
+          pointer.glow = Math.min(1, pointer.glow + 0.35);
         }
       }, { passive: false });
 
       canvas.addEventListener("touchend", (e) => {
         lastTouchTime = performance.now();
-        if (e.touches.length < 2) {
-          pinchStartDist = 0;
-          isPanning = false;
-        }
+        if (e.touches.length < 2) { pinchStartDist = 0; isPanning = false; }
         if (e.touches.length === 0) pointer.active = false;
       }, { passive: true });
 
@@ -572,11 +796,19 @@
 
       canvas.addEventListener("mousedown", (e) => {
         if (performance.now() - lastTouchTime < 600) return;
-        pointer.x = e.clientX * dpr;
-        pointer.y = e.clientY * dpr;
+        const x = e.clientX * dpr;
+        const y = e.clientY * dpr;
+        pointer.x = x;
+        pointer.y = y;
         pointer.active = true;
-        pointer.glow = Math.min(1, pointer.glow + 0.5);
-        handleTap();
+        pointer.glow = Math.min(1, pointer.glow + 0.55);
+        if (stage === "code" && sampled) {
+          stage = "portrait";
+          stageStart = performance.now();
+          initSwirlStart();
+        } else {
+          spawnRing(x, y);
+        }
       }, { passive: true });
 
       canvas.addEventListener("mousemove", (e) => {

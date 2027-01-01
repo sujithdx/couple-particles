@@ -147,14 +147,6 @@
   <div id="startGate"><button id="startBtn" type="button">please touch</button></div>
   <div id="hint" class="hidden">touch the bouquet</div>
 
-  <div id="dock" class="hidden">
-    <button class="pill active" id="btnBouquet">bouquet</button>
-    <button class="pill" id="btnWave">wave</button>
-    <button class="pill" id="btnReveal">reveal</button>
-    <button class="pill" id="btnCode">&lt;/&gt;</button>
-    <button class="pill" id="btnColor">tone</button>
-  </div>
-
   <script>
     (() => {
       "use strict";
@@ -169,12 +161,6 @@
       const startGate = document.getElementById("startGate");
       const startBtn = document.getElementById("startBtn");
       const hintEl = document.getElementById("hint");
-      const dockEl = document.getElementById("dock");
-      const btnBouquet = document.getElementById("btnBouquet");
-      const btnWave = document.getElementById("btnWave");
-      const btnReveal = document.getElementById("btnReveal");
-      const btnCode = document.getElementById("btnCode");
-      const btnColor = document.getElementById("btnColor");
 
       // 3 dreamy luminous color themes (inspired by the Bouquet of Lights video!)
       const THEMES = [
@@ -185,6 +171,7 @@
           roseB: [255, 244, 236],
           roseC: [212, 54, 108],
           wrap:  [236, 98, 146],
+          bow:   [255, 238, 244],
           gold:  [255, 220, 138],
           snow:  [255, 242, 234],
           dot:   [242, 214, 192]
@@ -196,6 +183,7 @@
           roseB: [238, 255, 248],
           roseC: [24, 164, 128],
           wrap:  [72, 212, 176],
+          bow:   [238, 255, 248],
           gold:  [255, 222, 134],
           snow:  [234, 255, 246],
           dot:   [212, 242, 228]
@@ -207,6 +195,7 @@
           roseB: [255, 248, 228],
           roseC: [214, 154, 72],
           wrap:  [226, 182, 118],
+          bow:   [255, 246, 224],
           gold:  [255, 236, 176],
           snow:  [255, 246, 222],
           dot:   [238, 214, 178]
@@ -301,10 +290,7 @@
         hintEl.classList.toggle("hidden", !show);
       }
 
-      function setActiveDock(btn) {
-        [btnBouquet, btnWave, btnReveal].forEach((b) => b.classList.remove("active"));
-        if (btn) btn.classList.add("active");
-      }
+      function setActiveDock() {}
 
       function computeFitRect() {
         const padX = Math.max(bufW * 0.03, 10 * dpr);
@@ -688,8 +674,6 @@
         if (elapsed >= CODE_INTRO_MS) {
           stage = "bouquet";
           stageStart = now;
-          dockEl.classList.remove("hidden");
-          setActiveDock(btnBouquet);
           setHint("touch the bouquet", true);
         }
       }
@@ -776,7 +760,7 @@
           const sx = cx + pxNorm * scale * spread * breathe + Math.sin(timeSec * 1.4 + p.ph) * 0.8;
           const sy = cy + pyNorm * scale * spread * breathe + Math.cos(timeSec * 1.2 + p.ph) * 0.8;
           const pulse = 0.72 + 0.28 * Math.sin(timeSec * 2.6 + p.ph);
-          const rgb = th[p.kind];
+          const rgb = th[p.kind] || th.snow;
           const a = p.alpha * pulse * easeForm;
 
           ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a.toFixed(3)})`;
@@ -927,6 +911,8 @@
         requestAnimationFrame(frame);
       }
 
+      let lastTapTime = 0;
+
       function enterRevealPortrait() {
         if (!sampled) return;
         zoom = 1.0; panX = 0; panY = 0;
@@ -934,20 +920,7 @@
         stage = "portrait";
         stageStart = performance.now();
         initPortraitPositions(true);
-        setActiveDock(btnReveal);
         setHint("drag to reveal", true);
-      }
-
-      function enterWavePortrait() {
-        if (!sampled) return;
-        zoom = 1.0; panX = 0; panY = 0;
-        revealMode = false;
-        stage = "portrait";
-        stageStart = performance.now();
-        initPortraitPositions(false);
-        setActiveDock(btnWave);
-        setHint("tap for light waves", true);
-        setTimeout(() => { if (!revealMode && stage === "portrait") setHint("", false); }, 2400);
       }
 
       startBtn.addEventListener("click", (e) => {
@@ -958,49 +931,25 @@
         stageStart = performance.now();
       });
 
-      btnBouquet.addEventListener("click", (e) => {
-        e.stopPropagation();
-        stage = "bouquet";
-        stageStart = performance.now();
-        setActiveDock(btnBouquet);
-        setHint("touch the bouquet", true);
-      });
-
-      btnWave.addEventListener("click", (e) => { e.stopPropagation(); enterWavePortrait(); });
-      btnReveal.addEventListener("click", (e) => { e.stopPropagation(); enterRevealPortrait(); });
-
-      btnCode.addEventListener("click", (e) => {
-        e.stopPropagation();
-        dockEl.classList.add("hidden");
-        setHint("", false);
-        stage = "code";
-        stageStart = performance.now();
-      });
-
-      btnColor.addEventListener("click", (e) => {
-        e.stopPropagation();
-        themeIdx = (themeIdx + 1) % THEMES.length;
-        if (stage === "portrait") spawnRing(bufW * 0.5, bufH * 0.5);
-        setHint(THEMES[themeIdx].name, true);
-        setTimeout(() => {
-          if (stage === "bouquet") setHint("touch the bouquet", true);
-          else if (!revealMode) setHint("", false);
-        }, 1400);
-      });
-
       function onPrimaryTouchOrClick(x, y) {
+        const now = performance.now();
         if (stage === "wait") return;
         if (stage === "code") {
           stage = "bouquet";
-          stageStart = performance.now();
-          dockEl.classList.remove("hidden");
-          setActiveDock(btnBouquet);
+          stageStart = now;
           setHint("touch the bouquet", true);
           return;
         }
         if (stage === "bouquet") {
           enterRevealPortrait();
           return;
+        }
+        // Double-tap on portrait cycles glow tone subtly or sends shockwave ring on single tap
+        if (now - lastTapTime < 300) {
+          themeIdx = (themeIdx + 1) % THEMES.length;
+          lastTapTime = 0;
+        } else {
+          lastTapTime = now;
         }
         spawnRing(x, y);
       }

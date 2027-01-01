@@ -338,131 +338,202 @@
         }
       }
 
-      // Build the procedural glowing Bouquet of Lights (roses, golden leaves, wrap cone, ribbon bow, orbiting trail & snowflakes)
+      // TRUE 3D Volumetric Bouquet of Lights (perspective-projected, depth-sorted, blooming particles)
+      // Built with 3D curved rose cups, pleated wrap cone, golden leaf meshes, 3D ribbon bow & helix stardust.
+      function rot3D(x, y, z, rx, ry, rz) {
+        // Rotate X (pitch), then Y (yaw), then Z (roll)
+        let cx = Math.cos(rx), sx = Math.sin(rx);
+        let y1 = y * cx - z * sx, z1 = y * sx + z * cx;
+        let cy = Math.cos(ry), sy = Math.sin(ry);
+        let x2 = x * cy + z1 * sy, z2 = -x * sy + z1 * cy;
+        let cz = Math.cos(rz), sz = Math.sin(rz);
+        return [x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2];
+      }
+
+      // Pre-rendered soft glow sprite for silky-smooth 60 fps volumetric bloom!
+      const glowCache = {};
+      function getGlowSprite(rgb, key) {
+        if (glowCache[key]) return glowCache[key];
+        const c = document.createElement("canvas");
+        c.width = 64; c.height = 64;
+        const g = c.getContext("2d");
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0.0, `rgba(255,255,255,1)`);
+        grad.addColorStop(0.18, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.92)`);
+        grad.addColorStop(0.45, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.28)`);
+        grad.addColorStop(1.0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        glowCache[key] = c;
+        return c;
+      }
+
       function buildBouquetGeometry() {
         bqPts.length = 0;
         bqStars.length = 0;
         bqOrbit.length = 0;
 
-        // 1. Translucent glowing wrapping paper cone
-        for (let row = 0; row < 28; row++) {
-          const t = row / 27; // 0 = bottom tip, 1 = wide top
-          const y = 0.43 - t * 0.50;
-          const halfW = 0.085 + Math.pow(t, 1.05) * 0.255;
-          const cols = Math.floor(14 + t * 28);
-          for (let c = 0; c < cols; c++) {
-            const u = (c / (cols - 1)) * 2 - 1;
-            const curveY = y - (1 - u * u) * 0.032 * t;
+        // 1. 3D Flared Pleated Wrapping Cone (with luminous curved top rim lip)
+        for (let row = 0; row < 40; row++) {
+          const v = row / 39; // 0 = bottom stem, 1 = top flared rim
+          const y = 0.44 - v * 0.56;
+          const baseR = 0.048 + Math.pow(v, 1.18) * 0.255;
+          const cols = Math.floor(26 + v * 46);
+          for (let col = 0; col < cols; col++) {
+            const u = (col / cols) * Math.PI * 2;
+            const pleat = 1 + 0.095 * Math.sin(u * 11) * v;
+            const lip = v > 0.84 ? Math.sin(((v - 0.84) / 0.16) * Math.PI) * 0.038 * (1 + 0.45 * Math.cos(u * 3)) : 0;
+            const r = (baseR + lip) * pleat;
+            const isEdge = v > 0.94 || Math.abs(Math.sin(u * 5.5)) > 0.96;
             bqPts.push({
-              x: u * halfW,
-              y: curveY,
-              kind: "wrap",
-              sz: 0.9 + Math.random() * 0.85,
-              ph: Math.random() * Math.PI * 2,
-              alpha: 0.24 + Math.abs(u) * 0.34 + t * 0.14
+              x: Math.cos(u) * r,
+              y: y + Math.sin(u) * 0.025 * v,
+              z: Math.sin(u) * r * 0.82,
+              kind: isEdge ? "roseB" : "wrap",
+              sz: isEdge ? 1.85 : 1.05 + v * 0.55,
+              ph: u + v * 2.1,
+              alpha: isEdge ? 0.72 : 0.14 + Math.abs(Math.cos(u)) * 0.18 + v * 0.12
             });
           }
         }
 
-        // 2. Golden glowing leaves peeking around the bouquet edge
-        const leafAngles = [-2.55, -2.18, -1.78, -0.45, -0.82, 0.25, 2.88];
-        for (let li = 0; li < leafAngles.length; li++) {
-          const a = leafAngles[li];
-          const bx = Math.cos(a) * 0.26;
-          const by = -0.11 + Math.sin(a) * 0.16;
-          const dir = a + (li % 2 === 0 ? -0.25 : 0.25);
-          for (let s = 0; s < 26; s++) {
-            const t = s / 25;
-            const len = t * 0.145;
-            const width = Math.sin(t * Math.PI) * 0.044;
-            const lx = bx + Math.cos(dir) * len;
-            const ly = by + Math.sin(dir) * len;
-            const nx = -Math.sin(dir);
-            const ny = Math.cos(dir);
-            bqPts.push({ x: lx + nx * width, y: ly + ny * width, kind: "gold", sz: 1.2, ph: Math.random() * 6.28, alpha: 0.85 });
-            bqPts.push({ x: lx - nx * width, y: ly - ny * width, kind: "gold", sz: 1.2, ph: Math.random() * 6.28, alpha: 0.85 });
-            if (s % 2 === 0) {
-              bqPts.push({ x: lx, y: ly, kind: "gold", sz: 1.0, ph: Math.random() * 6.28, alpha: 0.62 });
-            }
-          }
-        }
-
-        // 3. 7 layered luminous roses arranged in a classic lush bouquet
-        const roses = [
-          { x: 0.00,  y: -0.12, r: 0.105, kind: "roseB" }, // center ivory rose
-          { x: -0.14, y: -0.06, r: 0.095, kind: "roseA" }, // left pink
-          { x: 0.145, y: -0.065, r: 0.092, kind: "roseA" }, // right pink
-          { x: -0.08, y: -0.24, r: 0.092, kind: "roseC" }, // upper left deep rose
-          { x: 0.085, y: -0.235, r: 0.094, kind: "roseB" }, // upper right ivory
-          { x: -0.21, y: -0.19, r: 0.084, kind: "roseB" }, // far left ivory
-          { x: 0.215, y: -0.185, r: 0.084, kind: "roseC" }  // far right deep rose
+        // 2. 3D Cupped Golden Leaves arching outward around the bouquet crown
+        const leafDefs = [
+          { a: -2.6,  tilt: 0.55, y: -0.06, s: 1.05 },
+          { a: -1.9,  tilt: 0.48, y: -0.14, s: 1.00 },
+          { a: -1.1,  tilt: 0.52, y: -0.15, s: 1.02 },
+          { a: -0.45, tilt: 0.58, y: -0.06, s: 1.06 },
+          { a:  0.22, tilt: 0.62, y:  0.00, s: 0.95 },
+          { a:  2.92, tilt: 0.60, y:  0.00, s: 0.95 },
+          { a: -0.05, tilt: 0.42, y: -0.10, s: 0.88 }
         ];
-
-        for (let ri = 0; ri < roses.length; ri++) {
-          const rose = roses[ri];
-          const layers = 5;
-          for (let ly = 0; ly < layers; ly++) {
-            const lf = (ly + 1) / layers;
-            const petals = 5 + ly;
-            const steps = 38 + ly * 16;
-            const rot = ly * 0.72 + ri * 0.55;
-            for (let s = 0; s < steps; s++) {
-              const a = (s / steps) * Math.PI * 2;
-              const wave = 0.78 + 0.22 * Math.sin(petals * a + rot);
-              const rr = rose.r * lf * wave;
+        for (const lf of leafDefs) {
+          const bx = Math.cos(lf.a) * 0.23;
+          const bz = Math.sin(lf.a) * 0.17;
+          for (let i = 0; i < 20; i++) {
+            const t = i / 19;
+            const len = t * 0.175 * lf.s;
+            const w = Math.sin(t * Math.PI) * 0.048 * lf.s;
+            const archY = Math.sin(t * Math.PI * 0.85) * 0.035 - t * 0.04;
+            for (const side of [-1, -0.45, 0, 0.45, 1]) {
+              const lx = len;
+              const lz = side * w;
+              const ly = archY + Math.abs(side) * 0.012;
+              const [rx, ry, rz] = rot3D(lx, ly, lz, lf.tilt * 0.4, -lf.a, 0);
+              const isRim = Math.abs(side) === 1 || side === 0;
               bqPts.push({
-                x: rose.x + Math.cos(a) * rr,
-                y: rose.y + Math.sin(a) * rr * 0.88,
-                kind: ly === 0 ? "gold" : rose.kind,
-                sz: ly === 0 ? 1.55 : 0.95 + Math.random() * 0.75,
-                ph: Math.random() * Math.PI * 2,
-                alpha: 0.55 + lf * 0.38
+                x: bx + rx, y: lf.y + ry, z: bz + rz,
+                kind: "gold",
+                sz: isRim ? 1.55 : 0.95,
+                ph: t * 4 + lf.a,
+                alpha: isRim ? 0.82 : 0.28
               });
             }
           }
         }
 
-        // 4. Glowing luminous ribbon bow tied around the bouquet waist
-        const bowY = 0.19;
-        for (let s = 0; s < 130; s++) {
-          const t = (s / 130) * Math.PI * 2;
-          // Lemniscate figure-8 bow loops
-          const denom = 1 + Math.sin(t) * Math.sin(t);
-          const bx = (0.145 * Math.cos(t)) / denom;
-          const by = bowY + (0.095 * Math.sin(t) * Math.cos(t)) / denom;
-          bqPts.push({ x: bx, y: by, kind: "bow", sz: 1.55, ph: t, alpha: 0.92 });
-          bqPts.push({ x: bx * 0.84, y: bowY + (by - bowY) * 0.78, kind: "bow", sz: 1.0, ph: t + 1, alpha: 0.5 });
-        }
-        // Flowing ribbon tails
-        for (let side of [-1, 1]) {
-          for (let s = 0; s < 38; s++) {
-            const t = s / 37;
-            const rx = side * (0.02 + t * 0.105 + Math.sin(t * 5) * 0.012);
-            const ry = bowY + 0.01 + t * 0.185;
-            bqPts.push({ x: rx, y: ry, kind: "bow", sz: 1.35, ph: s * 0.2, alpha: 0.85 * (1 - t * 0.35) });
+        // 3. 9 TRUE 3D Volumetric Roses (curved multi-layer cup petals using golden-angle spiral!)
+        const roses3D = [
+          { x:  0.00, y: -0.13, z:  0.14, r: 0.125, rx:  0.32, ry:  0.00, kind: "roseB", core: "gold" },
+          { x: -0.15, y: -0.07, z:  0.09, r: 0.112, rx:  0.26, ry: -0.45, kind: "roseA", core: "roseB" },
+          { x:  0.15, y: -0.07, z:  0.09, r: 0.112, rx:  0.26, ry:  0.45, kind: "roseA", core: "roseB" },
+          { x: -0.08, y: -0.25, z:  0.04, r: 0.110, rx:  0.55, ry: -0.22, kind: "roseC", core: "roseA" },
+          { x:  0.09, y: -0.25, z:  0.03, r: 0.112, rx:  0.55, ry:  0.22, kind: "roseB", core: "gold" },
+          { x: -0.22, y: -0.20, z: -0.05, r: 0.100, rx:  0.48, ry: -0.68, kind: "roseB", core: "roseA" },
+          { x:  0.22, y: -0.19, z: -0.05, r: 0.100, rx:  0.48, ry:  0.68, kind: "roseC", core: "roseB" },
+          { x:  0.00, y: -0.30, z: -0.08, r: 0.098, rx:  0.72, ry:  0.00, kind: "roseA", core: "roseB" },
+          { x:  0.00, y: -0.02, z:  0.19, r: 0.085, rx:  0.10, ry:  0.00, kind: "roseC", core: "gold" }
+        ];
+
+        for (let ri = 0; ri < roses3D.length; ri++) {
+          const rs = roses3D[ri];
+          const petals = 52;
+          for (let p = 0; p < petals; p++) {
+            const pf = p / petals;
+            const theta = p * 2.39996; // Golden angle for ultra-realistic organic rose spiral!
+            const radBase = Math.sqrt(pf) * rs.r;
+            // Cup curvature: inner petals stand steeply, outer petals flare gracefully outward
+            const cupTilt = 0.25 + pf * 0.98;
+            const ptsPerPetal = 7;
+            for (let k = 0; k < ptsPerPetal; k++) {
+              const kf = k / (ptsPerPetal - 1);
+              const pa = theta + (kf - 0.5) * (0.72 - pf * 0.12);
+              const pr = radBase * (0.76 + Math.sin(kf * Math.PI) * 0.28);
+              const ly = -Math.cos(cupTilt) * radBase * 0.72 + Math.sin(kf * Math.PI) * 0.018 * pf;
+              const lx = Math.cos(pa) * pr;
+              const lz = Math.sin(pa) * pr;
+              const [rx, ry, rz] = rot3D(lx, ly, lz, rs.rx, rs.ry, 0);
+              const isCrest = kf === 3 || pf > 0.78;
+              bqPts.push({
+                x: rs.x + rx, y: rs.y + ry, z: rs.z + rz,
+                kind: pf < 0.20 ? rs.core : (isCrest && pf > 0.68 ? "roseB" : rs.kind),
+                sz: pf < 0.2 ? 1.85 : (isCrest ? 1.5 : 0.95),
+                ph: theta + ri,
+                alpha: pf < 0.22 ? 0.88 : (isCrest ? 0.78 : 0.34 + pf * 0.28)
+              });
+            }
           }
         }
 
-        // 5. Twinkling spiral light-trail orbiting gracefully around the bouquet
-        for (let i = 0; i < 120; i++) {
-          const t = i / 119;
-          const ang = t * Math.PI * 3.1 - 0.6;
+        // 4. TRUE 3D Luminous Satin Ribbon Bow (volumetric ribbon thickness & sweeping 3D tails)
+        const bowY = 0.18;
+        const bowZ = 0.135;
+        for (let s = 0; s < 160; s++) {
+          const t = (s / 160) * Math.PI * 2;
+          const denom = 1 + Math.sin(t) * Math.sin(t);
+          const bx = (0.165 * Math.cos(t)) / denom;
+          const by = (0.105 * Math.sin(t) * Math.cos(t)) / denom;
+          const bz = Math.sin(t * 2) * 0.032;
+          for (const w of [-1, 0, 1]) {
+            const isRim = w !== 0;
+            bqPts.push({
+              x: bx, y: bowY + by + w * 0.017, z: bowZ + bz + (isRim ? 0.008 : 0),
+              kind: "bow",
+              sz: isRim ? 1.7 : 1.05,
+              ph: t,
+              alpha: isRim ? 0.92 : 0.38
+            });
+          }
+        }
+        // 3D curving ribbon tails hanging gracefully forward
+        for (const side of [-1, 1]) {
+          for (let s = 0; s < 42; s++) {
+            const t = s / 41;
+            const rx = side * (0.025 + t * 0.12 + Math.sin(t * 4.5) * 0.014);
+            const ry = bowY + 0.015 + t * 0.21;
+            const rz = bowZ + Math.sin(t * 3.2) * 0.032 - t * 0.02;
+            for (const w of [-1, 1]) {
+              bqPts.push({
+                x: rx + w * 0.011 * side, y: ry, z: rz,
+                kind: "bow",
+                sz: 1.55,
+                ph: s * 0.22,
+                alpha: 0.85 * (1 - t * 0.32)
+              });
+            }
+          }
+        }
+
+        // 5. 3D Helix Orbiting Stardust Ribbon (passes smoothly BEHIND & IN FRONT of the bouquet)
+        for (let i = 0; i < 160; i++) {
+          const t = i / 159;
           bqOrbit.push({
-            ang,
-            rx: 0.34 + Math.sin(t * Math.PI) * 0.08,
-            y: 0.38 - t * 0.78,
-            ph: i * 0.15
+            ang: t * Math.PI * 3.6 - 0.5,
+            rx: 0.36 + Math.sin(t * Math.PI) * 0.10,
+            y: 0.42 - t * 0.84,
+            ph: i * 0.14
           });
         }
 
-        // 6. Floating sparkles & delicate falling snowflakes
-        for (let i = 0; i < 72; i++) {
+        // 6. Depth-layered 3D Snowflakes & Twinkling Stardust Bokeh
+        for (let i = 0; i < 95; i++) {
           bqStars.push({
-            x: (Math.random() - 0.5) * 1.15,
-            y: (Math.random() - 0.5) * 1.25,
-            sp: 0.015 + Math.random() * 0.032,
-            sz: 1.1 + Math.random() * 2.2,
-            isFlake: Math.random() < 0.24,
+            x: (Math.random() - 0.5) * 1.35,
+            y: (Math.random() - 0.5) * 1.35,
+            z: (Math.random() - 0.5) * 0.9,
+            sp: 0.014 + Math.random() * 0.038,
+            sz: 0.9 + Math.random() * 2.1,
+            isFlake: Math.random() < 0.26,
             ph: Math.random() * Math.PI * 2
           });
         }
@@ -702,73 +773,124 @@
 
       function drawBouquet(now, timeSec) {
         const elapsed = (now - stageStart) * 0.001;
-        const formT = clamp(elapsed / 2.2, 0, 1);
+        const formT = clamp(elapsed / 2.6, 0, 1);
         const easeForm = 1 - Math.pow(1 - formT, 3);
         const th = THEMES[themeIdx];
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = "#040203";
+        ctx.fillStyle = "#030102";
         ctx.fillRect(0, 0, viewW, viewH);
 
         const cx = viewW * 0.5;
-        const cy = viewH * 0.49;
+        const cy = viewH * 0.50;
         const scale = Math.min(viewW, viewH) * 0.96;
 
-        // Soft glowing aura behind the bouquet
-        const aura = ctx.createRadialGradient(cx, cy - scale * 0.08, scale * 0.05, cx, cy, scale * 0.62);
+        // Cinematic volumetric nebula glow behind the 3D bouquet
+        const aura = ctx.createRadialGradient(cx, cy - scale * 0.08, scale * 0.04, cx, cy, scale * 0.68);
         aura.addColorStop(0, th.bgGlow);
+        aura.addColorStop(0.55, th.bgGlow.replace("0.14", "0.05"));
         aura.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = aura;
         ctx.fillRect(0, 0, viewW, viewH);
 
+        // Smooth continuous 3D camera sway (plus subtle interactive mouse/finger parallax tilt!)
+        const ptrTiltX = pointer.active ? ((pointer.y / dpr) / viewH - 0.5) * 0.35 : 0;
+        const ptrTiltY = pointer.active ? ((pointer.x / dpr) / viewW - 0.5) * 0.45 : 0;
+        const yaw = Math.sin(timeSec * 0.42) * 0.28 + ptrTiltY + (1 - easeForm) * 2.2;
+        const pitch = 0.08 + Math.cos(timeSec * 0.31) * 0.06 + ptrTiltX;
+        const fov = 1.65;
+
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
 
-        // Falling snowflakes & twinkling background sparkles
+        // 1. Background 3D depth-layered snowflakes & twinkling stardust
         for (let i = 0; i < bqStars.length; i++) {
           const st = bqStars[i];
-          const sx = cx + st.x * scale + Math.sin(timeSec * 0.7 + st.ph) * 14;
-          const sy = cy + (((st.y + timeSec * st.sp + 0.65) % 1.3) - 0.65) * scale;
-          const twinkle = 0.28 + 0.72 * Math.max(0, Math.sin(timeSec * 2.2 + st.ph));
+          const syNorm = (((st.y + timeSec * st.sp + 0.68) % 1.36) - 0.68);
+          const x1 = st.x * cosY + st.z * sinY;
+          const z1 = -st.x * sinY + st.z * cosY;
+          const persp = fov / (fov + z1 + 0.9);
+          const sx = cx + x1 * scale * persp;
+          const sy = cy + syNorm * scale * persp;
+          const twinkle = 0.22 + 0.78 * Math.max(0, Math.sin(timeSec * 2.1 + st.ph));
           const c = th.snow;
-          drawSparkle(sx, sy, st.sz * (st.isFlake ? 1.5 : 1.0), `rgba(${c[0]},${c[1]},${c[2]},${(twinkle * 0.52).toFixed(3)})`, st.isFlake);
+          const depthAlpha = clamp(persp * 0.55, 0.14, 0.72);
+          drawSparkle(sx, sy, st.sz * persp * (st.isFlake ? 1.5 : 0.95), `rgba(${c[0]},${c[1]},${c[2]},${(twinkle * depthAlpha).toFixed(3)})`, st.isFlake);
         }
 
-        // Orbiting glowing stardust spiral
+        // 2. Back half of the 3D orbiting stardust helix (z < 0)
+        const goldSprite = getGlowSprite(th.gold, themeIdx + "_gold");
         for (let i = 0; i < bqOrbit.length; i++) {
           const ob = bqOrbit[i];
-          const ang = ob.ang + timeSec * 0.65;
-          const ox = cx + Math.sin(ang) * ob.rx * scale * easeForm;
-          const oy = cy + ob.y * scale * easeForm;
-          const depth = 0.35 + 0.65 * ((Math.cos(ang) + 1) * 0.5);
-          const c = th.gold;
-          ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(depth * 0.65 * easeForm).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(ox, oy, 1.3 + depth * 1.1, 0, Math.PI * 2);
-          ctx.fill();
+          const ang = ob.ang + timeSec * 0.58;
+          const ox = Math.sin(ang) * ob.rx * easeForm;
+          const oz = Math.cos(ang) * ob.rx * easeForm;
+          if (oz >= 0) continue;
+          const persp = fov / (fov + oz + 0.85);
+          const sx = cx + ox * scale * persp;
+          const sy = cy + ob.y * scale * easeForm * persp;
+          const s = (5 + persp * 6) * easeForm;
+          ctx.globalAlpha = clamp(persp * 0.55, 0.18, 0.75) * easeForm;
+          ctx.drawImage(goldSprite, sx - s * 0.5, sy - s * 0.5, s, s);
         }
 
-        // Render all Bouquet of Lights particles swirling smoothly into bloom!
-        const breathe = 1 + Math.sin(timeSec * 1.3) * 0.015;
+        // 3. Project all TRUE 3D Bouquet points & sort back-to-front (painter's depth feel!)
+        const projected = new Array(bqPts.length);
+        const breathe = 1 + Math.sin(timeSec * 1.25) * 0.014;
+        const spread = 1 + (1 - easeForm) * 0.95;
+
         for (let i = 0; i < bqPts.length; i++) {
           const p = bqPts[i];
-          const swirl = (1 - easeForm) * 2.4;
-          const pxNorm = p.x * Math.cos(swirl) - p.y * Math.sin(swirl);
-          const pyNorm = p.x * Math.sin(swirl) + p.y * Math.cos(swirl);
-          const spread = 1 + (1 - easeForm) * 0.85;
+          const x1 = p.x * cosY + p.z * sinY;
+          const z1 = -p.x * sinY + p.z * cosY;
+          const y2 = p.y * cosX - z1 * sinX;
+          const z2 = p.y * sinX + z1 * cosX;
 
-          const sx = cx + pxNorm * scale * spread * breathe + Math.sin(timeSec * 1.4 + p.ph) * 0.8;
-          const sy = cy + pyNorm * scale * spread * breathe + Math.cos(timeSec * 1.2 + p.ph) * 0.8;
-          const pulse = 0.72 + 0.28 * Math.sin(timeSec * 2.6 + p.ph);
-          const rgb = th[p.kind] || th.snow;
-          const a = p.alpha * pulse * easeForm;
-
-          ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(sx, sy, p.sz, 0, Math.PI * 2);
-          ctx.fill();
+          const persp = fov / (fov + z2 + 0.82);
+          projected[i] = {
+            sx: cx + x1 * scale * spread * breathe * persp,
+            sy: cy + y2 * scale * spread * breathe * persp,
+            z: z2,
+            persp,
+            p
+          };
         }
 
+        projected.sort((a, b) => a.z - b.z);
+
+        // Draw luminous volumetric glow sprites (zero flat 2D dots — pure cinema bloom!)
+        for (let i = 0; i < projected.length; i++) {
+          const pr = projected[i];
+          const p = pr.p;
+          const rgb = th[p.kind] || th.snow;
+          const sprite = getGlowSprite(rgb, themeIdx + "_" + p.kind);
+          const pulse = 0.74 + 0.26 * Math.sin(timeSec * 2.5 + p.ph);
+          const depthLight = clamp((pr.persp - 0.52) * 1.15, 0.25, 1.18);
+          const size = (p.sz * 3.15 + 1.2) * pr.persp;
+
+          ctx.globalAlpha = clamp(p.alpha * pulse * depthLight * easeForm, 0.05, 0.96);
+          ctx.drawImage(sprite, pr.sx - size * 0.5, pr.sy - size * 0.5, size, size);
+        }
+
+        // 4. Front half of the 3D orbiting stardust helix (z >= 0) — wraps RIGHT IN FRONT of the bouquet!
+        for (let i = 0; i < bqOrbit.length; i++) {
+          const ob = bqOrbit[i];
+          const ang = ob.ang + timeSec * 0.58;
+          const ox = Math.sin(ang) * ob.rx * easeForm;
+          const oz = Math.cos(ang) * ob.rx * easeForm;
+          if (oz < 0) continue;
+          const persp = fov / (fov + oz + 0.85);
+          const sx = cx + ox * scale * persp;
+          const sy = cy + ob.y * scale * easeForm * persp;
+          const s = (6 + persp * 9.5) * easeForm;
+          ctx.globalAlpha = clamp(persp * 0.88, 0.35, 1.0) * easeForm;
+          ctx.drawImage(goldSprite, sx - s * 0.5, sy - s * 0.5, s, s);
+        }
+
+        ctx.globalAlpha = 1;
         ctx.restore();
       }
 
